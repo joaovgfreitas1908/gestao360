@@ -1,0 +1,423 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão360 | Dashboard Gerencial</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="css/style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js" defer></script>
+    <script src="js/main.js" defer></script>
+</head>
+
+<body>
+
+    <aside class="sidebar" id="sidebar">
+
+        <a href="index.html" class="logo">
+            <i class="bi bi-hexagon-fill"></i>
+            <span>Gestão360</span>
+        </a>
+
+        <nav class="menu" aria-label="Menu principal">
+
+            <div class="menu-grupo">
+                <h3>Operação</h3>
+
+                <a href="index.html" class="menu-item ativo" aria-current="page">
+                    <i class="bi bi-house-door"></i>
+                    <span>Visão geral</span>
+                </a>
+
+                <button class="menu-item" data-modulo="produtos">
+                    <i class="bi bi-box-seam"></i>
+                    <span>Produtos</span>
+                </button>
+
+                <button class="menu-item" data-modulo="compras">
+                    <i class="bi bi-cart3"></i>
+                    <span>Compras e fornecedores</span>
+                </button>
+
+                <button class="menu-item" data-modulo="vendas">
+                    <i class="bi bi-shop"></i>
+                    <span>Vendas</span>
+                </button>
+
+                <button class="menu-item" data-modulo="estoque">
+                    <i class="bi bi-boxes"></i>
+                    <span>Estoque</span>
+                </button>
+
+                <button class="menu-item" data-modulo="producao">
+                    <i class="bi bi-clipboard-check"></i>
+                    <span>Produção e fichas técnicas</span>
+                </button>
+
+                <button class="menu-item" data-modulo="inventario">
+                    <i class="bi bi-clipboard-data"></i>
+                    <span>Inventário e perdas</span>
+                </button>
+            </div>
+
+            <div class="menu-grupo">
+                <h3>Gestão</h3>
+
+                <button class="menu-item" data-modulo="financeiro">
+                    <i class="bi bi-currency-dollar"></i>
+                    <span>Financeiro</span>
+                </button>
+
+                <button class="menu-item" data-modulo="fiscal">
+                    <i class="bi bi-receipt"></i>
+                    <span>Fiscal e tributário</span>
+                </button>
+
+                <button class="menu-item" data-modulo="clientes">
+                    <i class="bi bi-people"></i>
+                    <span>Clientes</span>
+                </button>
+
+                <button class="menu-item" data-modulo="relatorios">
+                    <i class="bi bi-bar-chart"></i>
+                    <span>Relatórios e indicadores</span>
+                </button>
+
+                <button class="menu-item" data-modulo="sazonal">
+                    <i class="bi bi-calendar3"></i>
+                    <span>Análise sazonal</span>
+                </button>
+
+                <button class="menu-item" data-modulo="inteligencia">
+                    <i class="bi bi-graph-up-arrow"></i>
+                    <span>Inteligência de negócios</span>
+                </button>
+            </div>
+
+            <div class="menu-grupo">
+                <h3>Administração</h3>
+
+                <button class="menu-item" data-modulo="empresas">
+                    <i class="bi bi-buildings"></i>
+                    <span>Empresas e filiais</span>
+                </button>
+
+                <button class="menu-item" data-modulo="usuarios">
+                    <i class="bi bi-person-gear"></i>
+                    <span>Usuários e acessos</span>
+                </button>
+
+                <button class="menu-item" data-modulo="importacao">
+                    <i class="bi bi-arrow-left-right"></i>
+                    <span>Importação e migração</span>
+                </button>
+
+                <button class="menu-item" data-modulo="seguranca">
+                    <i class="bi bi-database-lock"></i>
+                    <span>Segurança e backups</span>
+                </button>
+
+                <button class="menu-item" data-modulo="configuracoes">
+                    <i class="bi bi-gear"></i>
+                    <span>Configurações</span>
+                </button>
+
+                <button class="menu-item" data-modulo="suporte">
+                    <i class="bi bi-headset"></i>
+                    <span>Central de suporte</span>
+                </button>
+            </div>
+
+        </nav>
+
+        <button class="empresa-atual" data-modulo="empresas">
+            <i class="bi bi-shop-window"></i>
+            <span>Mercado Exemplo</span>
+        </button>
+
+    </aside>
+
+    <div class="area-principal">
+
+        <header class="topbar">
+
+            <button class="botao-menu" id="botaoMenu" aria-label="Alternar menu lateral">
+                <i class="bi bi-list"></i>
+            </button>
+
+            <form class="busca-global" id="formBusca" role="search">
+                <i class="bi bi-search"></i>
+
+                <input
+                    type="search"
+                    id="buscaGlobal"
+                    aria-label="Pesquisa global"
+                    placeholder="Buscar por produto, venda, cliente, fornecedor..."
+                >
+            </form>
+
+            <div class="acoes-topbar">
+
+                <button class="botao-notificacoes" id="botaoNotificacoes" aria-label="Notificações">
+                    <i class="bi bi-bell"></i>
+                    <span class="contador-notificacoes">5</span>
+                </button>
+
+                <button class="perfil-usuario" id="botaoPerfil">
+                    <span class="avatar">JV</span>
+                    <span>João Victor</span>
+                    <i class="bi bi-chevron-down"></i>
+                </button>
+
+            </div>
+
+        </header>
+
+        <main class="dashboard">
+
+            <section class="cabecalho-dashboard">
+                <h1>Dashboard gerencial</h1>
+                <p>Resultados da sua empresa</p>
+            </section>
+
+            <div class="barra-ferramentas">
+
+                <div class="filtros">
+
+                    <div class="filtro-periodo">
+                        <i class="bi bi-calendar3"></i>
+
+                        <select id="filtroPeriodo" aria-label="Período dos indicadores">
+                            <option value="hoje">Hoje</option>
+                            <option value="ontem">Ontem</option>
+                            <option value="7dias">Últimos 7 dias</option>
+                            <option value="mes">Este mês</option>
+                            <option value="ano">Este ano</option>
+                            <option value="personalizado">Personalizado</option>
+                        </select>
+                    </div>
+
+                    <button class="botao-secundario" id="personalizarPainel">
+                        <i class="bi bi-sliders"></i>
+                        Personalizar painel
+                    </button>
+
+                </div>
+
+                <button class="botao-secundario" id="exportarDashboard" aria-haspopup="dialog">
+                    <i class="bi bi-download"></i>
+                    Exportar
+                </button>
+
+            </div>
+
+            <section class="indicadores" id="indicadores" aria-label="Indicadores gerenciais">
+
+                <article class="card-indicador" data-indicador="vendas">
+                    <div class="icone-indicador">
+                        <i class="bi bi-cart3"></i>
+                    </div>
+                    <h2>Vendas</h2>
+                    <strong id="valorVendas">R$ 6.842,50</strong>
+                </article>
+
+                <article class="card-indicador" data-indicador="cmv">
+                    <div class="icone-indicador">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+                    <h2>CMV</h2>
+                    <strong id="valorCmv">R$ 4.447,63</strong>
+                </article>
+
+                <article class="card-indicador" data-indicador="lucro">
+                    <div class="icone-indicador">
+                        <i class="bi bi-bar-chart-line"></i>
+                    </div>
+                    <h2>Lucro bruto</h2>
+                    <strong id="valorLucro">R$ 2.394,87</strong>
+                </article>
+
+                <article class="card-indicador" data-indicador="margem">
+                    <div class="icone-indicador">
+                        <i class="bi bi-percent"></i>
+                    </div>
+                    <h2>Margem bruta</h2>
+                    <strong id="valorMargem">35,0%</strong>
+                </article>
+
+                <article class="card-indicador" data-indicador="ticket">
+                    <div class="icone-indicador">
+                        <i class="bi bi-tag"></i>
+                    </div>
+                    <h2>Ticket médio</h2>
+                    <strong id="valorTicket">R$ 42,50</strong>
+                </article>
+
+                <article class="card-indicador" data-indicador="markup">
+                    <div class="icone-indicador">
+                        <i class="bi bi-bullseye"></i>
+                    </div>
+                    <h2>Markup sobre custo</h2>
+                    <strong id="valorMarkup">53,8%</strong>
+                </article>
+
+            </section>
+
+            <section class="paineis-dashboard">
+
+                <article class="painel painel-grafico">
+
+                    <div class="cabecalho-painel">
+                        <h2>
+                            <i class="bi bi-graph-up"></i>
+                            Vendas x CMV — últimos 7 dias
+                        </h2>
+                    </div>
+
+                    <div class="grafico-container">
+                        <canvas
+                            id="graficoVendas"
+                            role="img"
+                            aria-label="Gráfico comparativo de vendas e custos dos últimos sete dias"
+                        >
+                            Gráfico comparativo de vendas e CMV.
+                        </canvas>
+                    </div>
+
+                </article>
+
+                <article class="painel painel-alertas">
+
+                    <div class="cabecalho-painel">
+
+                        <h2>
+                            <i class="bi bi-bell"></i>
+                            Alertas importantes
+                        </h2>
+
+                        <button class="botao-secundario" id="configurarAlertas">
+                            <i class="bi bi-gear"></i>
+                            Configurar
+                        </button>
+
+                    </div>
+
+                    <div class="lista-alertas" id="listaAlertas">
+
+                        <button class="alerta critico" data-modulo="financeiro">
+
+                            <div class="icone-alerta">
+                                <i class="bi bi-exclamation-triangle"></i>
+                            </div>
+
+                            <div class="conteudo-alerta">
+                                <h3>Boletos vencidos</h3>
+                                <p>R$ 2.500,00 em atraso</p>
+                            </div>
+
+                            <i class="bi bi-chevron-right"></i>
+
+                        </button>
+
+                        <button class="alerta critico" data-modulo="estoque">
+
+                            <div class="icone-alerta">
+                                <i class="bi bi-box-seam"></i>
+                            </div>
+
+                            <div class="conteudo-alerta">
+                                <h3>Estoque crítico</h3>
+                                <p>5 produtos com estoque zerado</p>
+                            </div>
+
+                            <i class="bi bi-chevron-right"></i>
+
+                        </button>
+
+                        <button class="alerta urgente" data-modulo="financeiro">
+
+                            <div class="icone-alerta">
+                                <i class="bi bi-calendar-event"></i>
+                            </div>
+
+                            <div class="conteudo-alerta">
+                                <h3>Vencimentos hoje</h3>
+                                <p>R$ 1.850,00</p>
+                            </div>
+
+                            <i class="bi bi-chevron-right"></i>
+
+                        </button>
+
+                        <button class="alerta atencao" data-modulo="fiscal">
+
+                            <div class="icone-alerta">
+                                <i class="bi bi-receipt-cutoff"></i>
+                            </div>
+
+                            <div class="conteudo-alerta">
+                                <h3>Pendências fiscais</h3>
+                                <p>2 documentos para conferência</p>
+                            </div>
+
+                            <i class="bi bi-chevron-right"></i>
+
+                        </button>
+
+                        <button class="alerta atencao" data-modulo="estoque">
+
+                            <div class="icone-alerta">
+                                <i class="bi bi-clock"></i>
+                            </div>
+
+                            <div class="conteudo-alerta">
+                                <h3>Produtos próximos ao vencimento</h3>
+                                <p>8 produtos nos próximos 7 dias</p>
+                            </div>
+
+                            <i class="bi bi-chevron-right"></i>
+
+                        </button>
+
+                    </div>
+
+                    <button class="ver-notificacoes" id="verNotificacoes">
+                        Ver todas as notificações
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
+
+                </article>
+
+            </section>
+
+            <section class="atalhos-rapidos" aria-label="Atalhos rápidos">
+
+                <button class="atalho" data-acao="registrar-pagamento">
+                    <i class="bi bi-credit-card"></i>
+                    Registrar pagamento
+                </button>
+
+                <button class="atalho" data-acao="novo-produto">
+                    <i class="bi bi-plus-lg"></i>
+                    Novo produto
+                </button>
+
+                <button class="atalho" data-acao="relatorio-diario">
+                    <i class="bi bi-bar-chart-line"></i>
+                    Relatório diário
+                </button>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão360 | Produtos e precificação</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/produtos.css">
+
+    <script src="../js/produtos.js" defer></script>
+</head>
+
+<body>
+
+    <aside class="sidebar" id="sidebar">
+
+        <a href="../index.html" class="logo">
+            <i class="bi bi-hexagon-fill"></i>
+            <span>Gestão360</span>
+        </a>
+
+        <nav class="menu" aria-label="Menu principal">
+
+            <div class="menu-grupo">
+
+                <h3>Operação</h3>
+
+                <a href="../index.html" class="menu-item">
+                    <i class="bi bi-house-door"></i>
+                    <span>Visão geral</span>
+                </a>
+
+                <a href="produtos.html" class="menu-item ativo" aria-current="page">
+                    <i class="bi bi-box-seam"></i>
+                    <span>Produtos</span>
+                </a>
+
+                <button class="menu-item" data-modulo="compras">
+                    <i class="bi bi-cart3"></i>
+                    <span>Compras e fornecedores</span>
+                </button>
+
+                <button class="menu-item" data-modulo="vendas">
+                    <i class="bi bi-shop"></i>
+                    <span>Vendas</span>
+                </button>
+
+                <button class="menu-item" data-modulo="estoque">
+                    <i class="bi bi-boxes"></i>
+                    <span>Estoque</span>
+                </button>
+
+                <button class="menu-item" data-modulo="producao">
+                    <i class="bi bi-clipboard-check"></i>
+                    <span>Produção e fichas técnicas</span>
+                </button>
+
+                <button class="menu-item" data-modulo="inventario">
+                    <i class="bi bi-clipboard-data"></i>
+                    <span>Inventário e perdas</span>
+                </button>
+
+            </div>
+
+            <div class="menu-grupo">
+
+                <h3>Gestão</h3>
+
+                <button class="menu-item" data-modulo="financeiro">
+                    <i class="bi bi-currency-dollar"></i>
+                    <span>Financeiro</span>
+                </button>
+
+                <button class="menu-item" data-modulo="fiscal">
+                    <i class="bi bi-receipt"></i>
+                    <span>Fiscal e tributário</span>
+                </button>
+
+                <button class="menu-item" data-modulo="clientes">
+                    <i class="bi bi-people"></i>
+                    <span>Clientes</span>
+                </button>
+
+                <button class="menu-item" data-modulo="relatorios">
+                    <i class="bi bi-bar-chart"></i>
+                    <span>Relatórios e indicadores</span>
+                </button>
+
+                <button class="menu-item" data-modulo="sazonal">
+                    <i class="bi bi-calendar3"></i>
+                    <span>Análise sazonal</span>
+                </button>
+
+                <button class="menu-item" data-modulo="inteligencia">
+                    <i class="bi bi-graph-up-arrow"></i>
+                    <span>Inteligência de negócios</span>
+                </button>
+
+            </div>
+
+            <div class="menu-grupo">
+
+                <h3>Administração</h3>
+
+                <button class="menu-item" data-modulo="empresas">
+                    <i class="bi bi-buildings"></i>
+                    <span>Empresas e filiais</span>
+                </button>
+
+                <button class="menu-item" data-modulo="usuarios">
+                    <i class="bi bi-person-gear"></i>
+                    <span>Usuários e acessos</span>
+                </button>
+
+                <button class="menu-item" data-modulo="importacao">
+                    <i class="bi bi-arrow-left-right"></i>
+                    <span>Importação e migração</span>
+                </button>
+
+                <button class="menu-item" data-modulo="seguranca">
+                    <i class="bi bi-database-lock"></i>
+                    <span>Segurança e backups</span>
+                </button>
+
+                <button class="menu-item" data-modulo="configuracoes">
+                    <i class="bi bi-gear"></i>
+                    <span>Configurações</span>
+                </button>
+
+                <button class="menu-item" data-modulo="suporte">
+                    <i class="bi bi-headset"></i>
+                    <span>Central de suporte</span>
+                </button>
+
+            </div>
+
+        </nav>
+
+        <button class="empresa-atual" data-modulo="empresas">
+            <i class="bi bi-shop-window"></i>
+            <span>Mercado Exemplo</span>
+        </button>
+
+    </aside>
+
+    <div class="area-principal">
+
+        <header class="topbar">
+
+            <button class="botao-menu" id="botaoMenu" aria-label="Alternar menu lateral">
+                <i class="bi bi-list"></i>
+            </button>
+
+            <form class="busca-global" id="formBusca" role="search">
+                <i class="bi bi-search"></i>
+                <input type="search" id="buscaGlobal" aria-label="Pesquisa" placeholder="Buscar por produto ou código...">
+            </form>
+
+            <div class="acoes-topbar">
+
+                <a href="../index.html" class="botao-notificacoes" aria-label="Consultar notificações na visão geral">
+                    <i class="bi bi-bell"></i>
+                    <span class="contador-notificacoes" id="contadorNotificacoes" hidden></span>
+                </a>
+
+                <button class="perfil-usuario" id="botaoPerfil">
+                    <span class="avatar">JV</span>
+                    <span>João Victor</span>
+                    <i class="bi bi-chevron-down"></i>
+                </button>
+
+            </div>
+
+        </header>
+
+        <main class="dashboard pagina-produtos">
+
+            <div class="cabecalho-produtos">
+
+                <section class="cabecalho-dashboard">
+                    <h1>Produtos e precificação</h1>
+                    <p>Consulte cadastros, preços e disponibilidade de produtos.</p>
+                </section>
+
+                <div class="acoes-produtos">
+
+                    <button class="botao-secundario" id="botaoEtiquetas">
+                        <i class="bi bi-printer"></i>
+                        Etiquetas
+                    </button>
+
+                    <button class="botao-primario" id="novoProduto">
+                        <i class="bi bi-plus-lg"></i>
+                        Novo produto
+                    </button>
+
+                </div>
+
+            </div>
+
+            <section class="resumo-produtos" aria-label="Resumo dos produtos">
+
+                <button class="resumo-card ativo" data-filtro-rapido="todos" aria-pressed="true">
+
+                    <div class="icone-resumo">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+
+                    <div>
+                        <span>Total de produtos</span>
+                        <strong id="totalProdutos">0</strong>
+                    </div>
+
+                </button>
+
+                <button class="resumo-card" data-filtro-rapido="ativos" aria-pressed="false">
+
+                    <div class="icone-resumo">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+
+                    <div>
+                        <span>Produtos ativos</span>
+                        <strong id="totalAtivos">0</strong>
+                    </div>
+
+                </button>
+
+                <button class="resumo-card" data-filtro-rapido="criticos" aria-pressed="false">
+
+                    <div class="icone-resumo critico">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+
+                    <div>
+                        <span>Estoque crítico</span>
+                        <strong id="totalCriticos">0</strong>
+                    </div>
+
+                </button>
+
+                <button class="resumo-card" data-filtro-rapido="inativos" aria-pressed="false">
+
+                    <div class="icone-resumo neutro">
+                        <i class="bi bi-slash-circle"></i>
+                    </div>
+
+                    <div>
+                        <span>Produtos inativos</span>
+                        <strong id="totalInativos">0</strong>
+                    </div>
+
+                </button>
+
+            </section>
+
+            <section class="painel painel-produtos">
+
+                <div class="cabecalho-listagem">
+                    <h2>Consulta de produtos</h2>
+                    <span class="dados-demo">Dados demonstrativos</span>
+                </div>
+
+                <form class="filtros-produtos" id="formFiltros">
+
+                    <div class="campo-filtro campo-pesquisa">
+                        <label for="buscarProduto">Pesquisar produto</label>
+                        <input type="search" id="buscarProduto" placeholder="Código, descrição ou código de barras">
+                    </div>
+
+                    <div class="campo-filtro">
+
+                        <label for="filtroCategoria">Categoria</label>
+
+                        <select id="filtroCategoria">
+                            <option value="">Todas</option>
+                        </select>
+
+                    </div>
+
+                    <div class="campo-filtro">
+
+                        <label for="filtroFornecedor">Fornecedor</label>
+
+                        <select id="filtroFornecedor">
+                            <option value="">Todos</option>
+                        </select>
+
+                    </div>
+
+                    <div class="campo-filtro">
+
+                        <label for="filtroSituacao">Situação</label>
+
+                        <select id="filtroSituacao">
+                            <option value="">Todas</option>
+                            <option value="ativo">Ativo</option>
+                            <option value="inativo">Inativo</option>
+                        </select>
+
+                    </div>
+
+                    <div class="campo-filtro">
+
+                        <label for="filtroEstoque">Estoque</label>
+
+                        <select id="filtroEstoque">
+                            <option value="">Todos</option>
+                            <option value="critico">Crítico</option>
+                            <option value="zerado">Zerado</option>
+                            <option value="regular">Regular</option>
+                        </select>
+
+                    </div>
+
+                    <div class="acoes-filtros-produtos">
+
+                        <button type="reset" class="botao-secundario">
+                            <i class="bi bi-x-circle"></i>
+                            Limpar
+                        </button>
+
+                        <button type="submit" class="botao-primario">
+                            <i class="bi bi-search"></i>
+                            Filtrar
+                        </button>
+
+                    </div>
+
+                </form>
+
+                <div class="tabela-container">
+
+                    <table class="tabela-produtos">
+
+                        <thead>
+
+                            <tr>
+                                <th scope="col">Código / EAN</th>
+                                <th scope="col">Descrição</th>
+                                <th scope="col">Categoria</th>
+                                <th scope="col">Estoque</th>
+                                <th scope="col">Custo unit.</th>
+                                <th scope="col">Preço de venda</th>
+                                <th scope="col">Margem</th>
+                                <th scope="col">Situação</th>
+                                <th scope="col">Ações</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="listaProdutos"></tbody>
+
+                    </table>
+
+                </div>
+
+                <div id="estadoVazio" class="estado-vazio" hidden>
+                    <i class="bi bi-search"></i>
+                    <strong>Nenhum produto encontrado</strong>
+                    <p>Altere os filtros para realizar uma nova pesquisa.</p>
+                </div>
+
+                <div class="rodape-tabela">
+
+                    <span id="resultadoProdutos" role="status">
+                        0 produtos encontrados
+                    </span>
+
+                    <div class="paginacao">
+
+                        <label for="porPagina">Por página</label>
+
+                        <select id="porPagina">
+                            <option value="5">5</option>
+                            <option value="10" selected>10</option>
+                            <option value="25">25</option>
+                        </select>
+
+                        <button id="paginaAnterior" class="botao-pagina" aria-label="Página anterior">
+                            <i class="bi bi-chevron-left"></i>
+                        </button>
+
+                        <span id="numeroPagina">1 de 1</span>
+
+                        <button id="proximaPagina" class="botao-pagina" aria-label="Próxima página">
+                            <i class="bi bi-chevron-right"></i>
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <div class="aviso-sistema" id="avisoSistema" role="status" hidden></div>
+
+</body>
+
+</html>

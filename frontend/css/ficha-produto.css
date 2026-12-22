@@ -1,0 +1,304 @@
+.pagina-cadastro {
+    --fundo-campo: #eef2f6;
+    --borda-campo: #a9b6c5;
+    --fundo-campo-bloqueado: #e1e7ef;
+    --fundo-campo-foco: #ffffff;
+    --fundo-salvamento-pendente: #b45309;
+    --fundo-salvamento-pendente-hover: #92400e;
+    --fundo-salvamento-concluido: #e5f8ed;
+    --texto-salvamento-concluido: #166534;
+}
+
+.cabecalho-cadastro {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.cabecalho-cadastro .cabecalho-dashboard {
+    margin-bottom: 0;
+}
+
+.voltar-produtos {
+    display: inline-flex;
+    gap: 6px;
+    color: var(--cor-primaria);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.acoes-cadastro {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.acoes-cadastro .botao-primario {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 42px;
+    margin: 0;
+}
+
+#salvarProduto {
+    min-width: 165px;
+    justify-content: center;
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+
+#salvarProduto[data-estado="pendente"] {
+    background-color: var(--fundo-salvamento-pendente);
+    color: #ffffff;
+}
+
+#salvarProduto[data-estado="pendente"]:hover {
+    background-color: var(--fundo-salvamento-pendente-hover);
+}
+
+#salvarProduto[data-estado="salvo"]:disabled {
+    background-color: var(--fundo-salvamento-concluido);
+    color: var(--texto-salvamento-concluido);
+    border-color: #a7d8b6;
+    cursor: default;
+    opacity: 1;
+}
+
+#salvarProduto:disabled:not([data-estado="salvo"]) {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.resumo-cadastro {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.resumo-cadastro .painel {
+    padding: 17px 20px;
+}
+
+.resumo-cadastro span {
+    display: block;
+    font-size: 12px;
+    color: var(--cor-texto-secundario);
+    margin-bottom: 7px;
+}
+
+.resumo-cadastro strong {
+    color: var(--cor-texto);
+    font-size: 23px;
+    font-variant-numeric: tabular-nums;
+}
+
+.painel-cadastro {
+    padding: 0;
+    overflow: hidden;
+}
+
+.abas-cadastro {
+    display: flex;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--cor-borda);
+    background: #f8fafc;
+}
+
+.abas-cadastro button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    background: transparent;
+    color: var(--cor-texto-secundario);
+    padding: 16px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    border-bottom: 3px solid transparent;
+}
+
+.abas-cadastro button.ativa {
+    color: var(--cor-primaria);
+    border-bottom-color: var(--cor-primaria);
+    background: white;
+}
+
+.secao-cadastro {
+    padding: 22px;
+}
+
+.secao-cadastro h2 {
+    font-size: 18px;
+    margin-bottom: 20px;
+}
+
+.grade-cadastro {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.grade-cadastro label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.grade-cadastro input:not([type="checkbox"]),
+.grade-cadastro select,
+.grade-cadastro textarea {
+    width: 100%;
+    min-height: 42px;
+    border: 1px solid var(--borda-campo);
+    border-radius: 8px;
+    background: var(--fundo-campo);
+    color: var(--cor-texto);
+    padding: 10px 12px;
+    font: inherit;
+    font-weight: 400;
+}
+
+.grade-cadastro input[readonly],
+.grade-cadastro input:disabled:not([type="checkbox"]),
+.grade-cadastro select:disabled,
+.grade-cadastro textarea:disabled {
+    background: var(--fundo-campo-bloqueado);
+    color: #526174;
+    opacity: 1;
+}
+
+.grade-cadastro :disabled {
+    cursor: not-allowed;
+}
+
+.grade-cadastro input::placeholder,
+.grade-cadastro textarea::placeholder {
+    color: #64748b;
+    opacity: 1;
+}
+
+.grade-cadastro textarea {
+    resize: vertical;
+}
+
+.grade-cadastro input:not([type="checkbox"]):not([readonly]):focus,
+.grade-cadastro select:focus,
+.grade-cadastro textarea:focus {
+    background: var(--fundo-campo-foco);
+    border-color: var(--cor-primaria);
+    outline: 2px solid var(--cor-primaria);
+    outline-offset: 1px;
+}
+
+.grade-cadastro .campo-duplo {
+    grid-column: span 2;
+}
+
+.grade-cadastro .campo-checkbox {
+    flex-direction: row;
+    align-items: center;
+    align-self: end;
+    min-height: 42px;
+}
+
+.campo-checkbox input {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--cor-primaria);
+}
+
+.ajuda-cadastro {
+    font-size: 13px;
+    color: var(--cor-texto-secundario);
+    line-height: 1.6;
+    margin-top: 18px;
+}
+
+.mensagem-cadastro {
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-size: 13px;
+}
+
+.mensagem-cadastro.erro {
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+}
+
+.alerta-preco {
+    margin-top: 18px;
+    color: #9a3412;
+    background: #fff7ed;
+}
+
+.historico-scroll {
+    overflow-x: auto;
+    margin-top: 16px;
+}
+
+.tabela-historico {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13px;
+}
+
+.tabela-historico th,
+.tabela-historico td {
+    padding: 12px;
+    border-bottom: 1px solid var(--cor-borda);
+}
+
+.tabela-historico th {
+    background: #f8fafc;
+    color: var(--cor-texto-secundario);
+}
+
+@media (max-width: 1100px) {
+    .grade-cadastro {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .grade-cadastro {
+        grid-template-columns: 1fr;
+    }
+
+    .grade-cadastro .campo-duplo {
+        grid-column: span 1;
+    }
+
+    .secao-cadastro {
+        padding: 16px;
+    }
+
+    .resumo-cadastro {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .resumo-cadastro .painel {
+        padding: 13px;
+    }
+
+    .resumo-cadastro strong {
+        font-size: 19px;
+    }
+
+    .acoes-cadastro .botao-primario {
+        width: 100%;
+        justify-content: center;
+    }
+}
