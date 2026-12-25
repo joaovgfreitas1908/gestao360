@@ -13,7 +13,9 @@ import {
 import { criarEditorFornecedores } from "./produto-fornecedores.js";
 
 const el = id => document.getElementById(id);
+
 const form = el("formProduto");
+
 const params = new URLSearchParams(window.location.search);
 
 const moeda = new Intl.NumberFormat("pt-BR", {
@@ -65,7 +67,7 @@ const editorFornecedores = criarEditorFornecedores({
     aoAlterar: atualizarEstadoSalvamento
 });
 
-// ESTADO DO FORMULÁRIO
+// ESTADOS DO FORMULÁRIO
 
 function capturarEstadoFormulario() {
     const campos = [
@@ -110,32 +112,40 @@ function atualizarEstadoSalvamento() {
             : "novo";
 
     botao.dataset.estado = estado;
+
     botao.disabled = estado === "salvo";
 
     if (estado === "salvo") {
         botao.innerHTML =
             '<i class="bi bi-check-circle-fill" aria-hidden="true"></i> Produto salvo';
 
-        botao.title = "Todas as alterações estão salvas.";
+        botao.title =
+            "Todas as alterações estão salvas.";
 
     } else if (estado === "pendente") {
         botao.innerHTML = codigoAtual
+
             ? '<i class="bi bi-pencil-square" aria-hidden="true"></i> Salvar alterações'
+
             : '<i class="bi bi-floppy" aria-hidden="true"></i> Salvar produto';
 
-        botao.title = "Existem alterações ainda não salvas.";
+        botao.title =
+            "Existem alterações ainda não salvas.";
 
     } else {
         botao.innerHTML =
             '<i class="bi bi-check-lg" aria-hidden="true"></i> Salvar produto';
 
-        botao.title = "Salvar o novo cadastro.";
+        botao.title =
+            "Salvar o novo cadastro.";
     }
 }
 
 function registrarEstadoFormulario(duplicado = false) {
     cadastroDuplicado = duplicado;
+
     estadoInicial = capturarEstadoFormulario();
+
     atualizarEstadoSalvamento();
 }
 
@@ -145,6 +155,7 @@ function mostrarAviso(mensagem) {
     const aviso = el("avisoSistema");
 
     aviso.textContent = mensagem;
+
     aviso.hidden = false;
 
     clearTimeout(tempoAviso);
@@ -156,6 +167,7 @@ function mostrarAviso(mensagem) {
 
 function mostrarErro(mensagem) {
     el("erroProduto").textContent = mensagem;
+
     el("erroProduto").hidden = !mensagem;
 }
 
@@ -182,7 +194,8 @@ function abrirAba(nome) {
     });
 
     document.querySelectorAll("[data-secao]").forEach(secao => {
-        secao.hidden = secao.dataset.secao !== nome;
+        secao.hidden =
+            secao.dataset.secao !== nome;
     });
 }
 
@@ -195,12 +208,16 @@ document.querySelectorAll("[data-aba]").forEach(aba => {
 // PRECIFICAÇÃO
 
 function precoEmCentavos(id) {
-    return Math.round(el(id).valueAsNumber * 100);
+    return Math.round(
+        el(id).valueAsNumber * 100
+    );
 }
 
 function limparErroCalculo() {
     el("percentualDesejado").setCustomValidity("");
+
     el("erroCalculo").hidden = true;
+
     el("erroCalculo").textContent = "";
 }
 
@@ -210,6 +227,7 @@ function sincronizarAcrescimo() {
     limparErroCalculo();
 
     const custo = precoEmCentavos("custo");
+
     const venda = precoEmCentavos("venda");
 
     el("percentualDesejado").value =
@@ -217,12 +235,15 @@ function sincronizarAcrescimo() {
         custo > 0 &&
         Number.isFinite(venda) &&
         venda > 0
+
             ? ((venda - custo) / custo * 100).toFixed(2)
+
             : "";
 }
 
 function aplicarAcrescimoDesejado() {
     const campo = el("percentualDesejado");
+
     const erro = el("erroCalculo");
 
     limparErroCalculo();
@@ -230,12 +251,15 @@ function aplicarAcrescimoDesejado() {
     modoPrecificacao = "acrescimo";
 
     if (campo.validity?.badInput) {
+
         campo.setCustomValidity(
             "Informe um percentual numérico."
         );
 
     } else if (campo.value === "") {
+
         modoPrecificacao = "manual";
+
         return;
     }
 
@@ -251,32 +275,124 @@ function aplicarAcrescimoDesejado() {
             campo.valueAsNumber
         );
 
-        el("venda").value = (preco / 100).toFixed(2);
+        el("venda").value =
+            (preco / 100).toFixed(2);
 
     } catch (e) {
         campo.setCustomValidity(e.message);
+
         erro.textContent = e.message;
+
         erro.hidden = false;
     }
 }
 
-// CLASSIFICAÇÃO
+// INTEGRAÇÃO COM SETORES E CATEGORIAS
 
 function preencherClassificacao(selecionada = {}) {
-    const registros = listarClassificacoes();
+    const todos = listarClassificacoes();
 
-    function preencher(id, valores, valor, habilitado) {
+    const iguais = (a, b) =>
+        normalizarTexto(a) === normalizarTexto(b);
+
+    // Somente o produto original pode manter classificação inativa.
+
+    const original = produtoAtual && todos.find(p =>
+        iguais(p.setor, produtoAtual.setor) &&
+        iguais(p.categoria, produtoAtual.categoria) &&
+        iguais(p.subcategoria, produtoAtual.subcategoria)
+    );
+
+    const registros = todos.filter(p =>
+        p.ativa !== false || p === original
+    );
+
+    selecionada = {
+        ...selecionada
+    };
+
+    // Recupera o vínculo original quando necessário.
+
+    if (
+        original &&
+        iguais(selecionada.setor, original.setor)
+    ) {
+
+        if (original.setorAtivo === false) {
+
+            selecionada.categoria = original.categoria;
+
+            selecionada.subcategoria = original.subcategoria;
+
+        } else if (
+            original.categoriaAtiva === false &&
+            iguais(
+                selecionada.categoria,
+                original.categoria
+            )
+        ) {
+
+            selecionada.subcategoria = original.subcategoria;
+        }
+    }
+
+    function atividade(item, id) {
+        if (id === "setor") {
+            return item.setorAtivo !== false;
+        }
+
+        if (id === "categoria") {
+            return item.setorAtivo !== false &&
+                item.categoriaAtiva !== false;
+        }
+
+        return item.ativa !== false;
+    }
+
+    function preencher(
+        id,
+        itens,
+        valor,
+        habilitado,
+        novoPermitido,
+        bloqueado = false
+    ) {
         const campo = el(id);
+
         campo.replaceChildren();
 
-        const opcoes = [
-            ...new Set(valores.filter(Boolean))
-        ].sort((a, b) => a.localeCompare(b, "pt-BR"));
+        const mapa = new Map();
+
+        for (const item of itens) {
+            const nome = item[id];
+
+            if (!nome) continue;
+
+            const chave = normalizarTexto(nome);
+
+            const anterior = mapa.get(chave);
+
+            const ativo = atividade(item, id);
+
+            if (!anterior || ativo && !anterior.ativo) {
+
+                mapa.set(chave, {
+                    nome,
+                    ativo
+                });
+
+            }
+        }
+
+        const opcoes = [...mapa.values()].sort(
+            (a, b) => a.nome.localeCompare(b.nome, "pt-BR")
+        );
 
         function opcao(v, texto) {
             const opt = document.createElement("option");
 
             opt.value = v;
+
             opt.textContent = texto;
 
             campo.appendChild(opt);
@@ -289,47 +405,85 @@ function preencherClassificacao(selecionada = {}) {
                 : "Selecione"
         );
 
-        opcoes.forEach(v => opcao(v, v));
+        opcoes.forEach(item =>
+            opcao(
+                item.nome,
+                item.nome + (
+                    item.ativo ? "" : " (inativo)"
+                )
+            )
+        );
 
-        if (habilitado) {
-            opcao(NOVO, "+ Cadastrar " + id);
+        if (
+            habilitado &&
+            novoPermitido &&
+            !bloqueado
+        ) {
+            opcao(
+                NOVO,
+                "+ Cadastrar " + id
+            );
         }
 
-        campo.disabled = !habilitado;
+        const escolhido = opcoes.find(
+            item => iguais(item.nome, valor)
+        );
 
-        campo.value =
-            habilitado && opcoes.includes(valor)
-                ? valor
-                : "";
+        campo.disabled = !habilitado || bloqueado;
+
+        campo.setCustomValidity("");
+
+        campo.value = habilitado && escolhido
+
+            ? escolhido.nome
+
+            : "";
 
         return campo.value;
     }
 
     const setor = preencher(
         "setor",
-        registros.map(p => p.setor),
+        registros,
         selecionada.setor,
+        true,
         true
     );
 
-    const categorias = registros.filter(p => p.setor === setor);
+    const categorias = registros.filter(
+        p => iguais(p.setor, setor)
+    );
+
+    const setorAtivo = categorias.some(
+        p => p.setorAtivo !== false
+    );
 
     const categoria = preencher(
         "categoria",
-        categorias.map(p => p.categoria),
+        categorias,
         selecionada.categoria,
-        Boolean(setor)
+        Boolean(setor),
+        setorAtivo,
+        Boolean(setor) && !setorAtivo
     );
 
     const subcategorias = categorias.filter(
-        p => p.categoria === categoria
+        p => iguais(p.categoria, categoria)
     );
+
+    const categoriaAtiva =
+        setorAtivo &&
+        subcategorias.some(
+            p => p.categoriaAtiva !== false
+        );
 
     const subcategoria = preencher(
         "subcategoria",
-        subcategorias.map(p => p.subcategoria),
+        subcategorias,
         selecionada.subcategoria,
-        Boolean(categoria)
+        Boolean(categoria),
+        categoriaAtiva,
+        Boolean(categoria) && !categoriaAtiva
     );
 
     classificacao = {
@@ -339,8 +493,12 @@ function preencherClassificacao(selecionada = {}) {
     };
 }
 
+// CADASTRO DIRETO DE CLASSIFICAÇÕES
+
 function alterarClassificacao(id) {
-    const anterior = { ...classificacao };
+    const anterior = {
+        ...classificacao
+    };
 
     const selecionada = {
         ...classificacao,
@@ -348,21 +506,26 @@ function alterarClassificacao(id) {
     };
 
     if (id === "setor") {
+
         selecionada.categoria = "";
+
         selecionada.subcategoria = "";
 
     } else if (id === "categoria") {
+
         selecionada.subcategoria = "";
     }
 
     try {
         if (selecionada[id] === NOVO) {
+
             const nome = window.prompt(
                 "Informe o nome do novo " + id + ":"
             );
 
             if (!nome?.trim()) {
                 preencherClassificacao(anterior);
+
                 return;
             }
 
@@ -376,21 +539,30 @@ function alterarClassificacao(id) {
 
             Object.assign(selecionada, item);
 
-            mostrarAviso("Classificação cadastrada.");
+            mostrarAviso(
+                "Classificação cadastrada."
+            );
         }
 
         preencherClassificacao(selecionada);
 
     } catch (erro) {
+
         preencherClassificacao(anterior);
+
         mostrarErro(erro.message);
 
     } finally {
+
         atualizarEstadoSalvamento();
     }
 }
 
-["setor", "categoria", "subcategoria"].forEach(id => {
+[
+    "setor",
+    "categoria",
+    "subcategoria"
+].forEach(id => {
     el(id).addEventListener("change", () => {
         alterarClassificacao(id);
     });
@@ -400,8 +572,12 @@ function alterarClassificacao(id) {
 
 function atualizarConfirmacaoPreco(custo, venda) {
     const aviso = el("avisoPreco");
-    const confirmacao = el("confirmacaoPrecoAbaixoCusto");
-    const checkbox = el("aceitarPrecoAbaixoCusto");
+
+    const confirmacao =
+        el("confirmacaoPrecoAbaixoCusto");
+
+    const checkbox =
+        el("aceitarPrecoAbaixoCusto");
 
     const precosValidos =
         Number.isSafeInteger(custo) &&
@@ -411,7 +587,8 @@ function atualizarConfirmacaoPreco(custo, venda) {
         el("custo").validity.valid &&
         el("venda").validity.valid;
 
-    const abaixoDoCusto = precosValidos && venda < custo;
+    const abaixoDoCusto =
+        precosValidos && venda < custo;
 
     const chave = abaixoDoCusto
         ? custo + ":" + venda
@@ -422,14 +599,18 @@ function atualizarConfirmacaoPreco(custo, venda) {
         !abaixoDoCusto
     ) {
         checkbox.checked = false;
+
         checkbox.setCustomValidity("");
     }
 
     ultimaPrecificacaoConfirmacao = chave;
 
     aviso.hidden = !abaixoDoCusto;
+
     confirmacao.hidden = !abaixoDoCusto;
+
     checkbox.disabled = !abaixoDoCusto;
+
     checkbox.required = abaixoDoCusto;
 
     if (abaixoDoCusto) {
@@ -444,6 +625,7 @@ function atualizarConfirmacaoPreco(custo, venda) {
 
 function atualizarIndicadores() {
     const custo = precoEmCentavos("custo");
+
     const venda = precoEmCentavos("venda");
 
     const validos =
@@ -482,49 +664,68 @@ function atualizarIndicadores() {
 
 function atualizarTitulo() {
     el("tituloProduto").textContent = codigoAtual
+
         ? el("descricao").value.trim() || "Editar produto"
+
         : "Novo produto";
 
     document.title =
-        "Gestão360 | " + el("tituloProduto").textContent;
+        "Gestão360 | " +
+        el("tituloProduto").textContent;
 
     el("subtituloProduto").textContent =
-        (codigoAtual ? "Código " + codigoAtual : "Novo cadastro") +
+        (
+            codigoAtual
+                ? "Código " + codigoAtual
+                : "Novo cadastro"
+        ) +
         " · Armazenamento demonstrativo local";
 
-    el("rotuloEstoque").textContent = codigoAtual
-        ? "Estoque atual"
-        : "Estoque inicial";
+    el("rotuloEstoque").textContent =
+        codigoAtual
+            ? "Estoque atual"
+            : "Estoque inicial";
 
-    el("estoque").readOnly = Boolean(codigoAtual);
+    el("estoque").readOnly =
+        Boolean(codigoAtual);
 }
 
 // HISTÓRICO DO PRODUTO
 
 function atualizarHistorico() {
     const registros = produtoAtual?.historico || [];
+
     const corpo = el("historicoProduto");
 
     corpo.replaceChildren();
 
-    el("historicoVazio").hidden = registros.length > 0;
+    el("historicoVazio").hidden =
+        registros.length > 0;
 
     registros.forEach(registro => {
         const linha = document.createElement("tr");
 
         const formatarPreco = (anterior, atual) =>
-            anterior !== null && anterior !== atual
+
+            anterior !== null &&
+            anterior !== atual
+
                 ? moeda.format(anterior / 100) +
                     " → " +
                     moeda.format(atual / 100)
+
                 : moeda.format(atual / 100);
 
         [
-            dataHora.format(new Date(registro.data)),
+            dataHora.format(
+                new Date(registro.data)
+            ),
 
             registro.tipo + (
                 registro.precoAbaixoCustoAutorizado === true
+
                     ? " · Venda abaixo do custo autorizada"
+
                     : ""
             ),
 
@@ -549,9 +750,13 @@ function atualizarHistorico() {
                 : registro.classificacaoAtual || "—"
 
         ].forEach(valor => {
+
             const td = document.createElement("td");
+
             td.textContent = valor;
+
             linha.appendChild(td);
+
         });
 
         corpo.appendChild(linha);
@@ -561,10 +766,15 @@ function atualizarHistorico() {
 // DESCRIÇÃO COMERCIAL
 
 function sugerirDescricaoComercial() {
-    const descricao = el("descricao").value.trim();
-    const marca = el("marca").value.trim();
+    const descricao =
+        el("descricao").value.trim();
 
-    if (!descricao || !marca) return descricao;
+    const marca =
+        el("marca").value.trim();
+
+    if (!descricao || !marca) {
+        return descricao;
+    }
 
     const nomeNormalizado =
         " " + normalizarTexto(descricao) + " ";
@@ -573,12 +783,15 @@ function sugerirDescricaoComercial() {
         " " + normalizarTexto(marca) + " ";
 
     return nomeNormalizado.includes(marcaNormalizada)
+
         ? descricao
+
         : descricao + " " + marca;
 }
 
 function atualizarDescricaoComercial() {
     if (!descricaoComercialManual) {
+
         el("descricaoComercial").value =
             sugerirDescricaoComercial();
 
@@ -589,7 +802,9 @@ function atualizarDescricaoComercial() {
 // ESTOQUE E UNIDADES
 
 function unidadePermiteFracao() {
-    return ["KG", "L"].includes(el("unidade").value);
+    return ["KG", "L"].includes(
+        el("unidade").value
+    );
 }
 
 function atualizarPrecisaoQuantidades() {
@@ -603,18 +818,25 @@ function atualizarPrecisaoQuantidades() {
         "seguranca",
         "fatorConversao"
     ].forEach(id => {
+
         const campo = el(id);
 
         campo.step = passo;
-        campo.min = id === "fatorConversao" ? passo : "0";
+
+        campo.min = id === "fatorConversao"
+            ? passo
+            : "0";
 
         campo.setCustomValidity("");
     });
 }
 
 function validarQuantidades() {
-    const fracionada = unidadePermiteFracao();
-    const unidade = el("unidade").value;
+    const fracionada =
+        unidadePermiteFracao();
+
+    const unidade =
+        el("unidade").value;
 
     const campos = [
         {
@@ -635,26 +857,38 @@ function validarQuantidades() {
     ];
 
     for (const item of campos) {
+
         const campo = el(item.id);
 
-        if (item.id === "estoque" && campo.readOnly) {
-            continue;
-        }
+        if (
+            item.id === "estoque" &&
+            campo.readOnly
+        ) continue;
 
         const valor = campo.valueAsNumber;
+
         const minimo = 0;
-        const escala = fracionada ? 1000 : 1;
+
+        const escala = fracionada
+            ? 1000
+            : 1;
+
         const escalado = valor * escala;
 
         const precisaoValida =
-            Number.isSafeInteger(Math.round(escalado)) &&
+            Number.isSafeInteger(
+                Math.round(escalado)
+            ) &&
             Math.abs(
                 escalado - Math.round(escalado)
             ) < 0.000001;
 
         let mensagem = "";
 
-        if (!Number.isFinite(valor) || valor < minimo) {
+        if (
+            !Number.isFinite(valor) ||
+            valor < minimo
+        ) {
 
             mensagem =
                 item.nome +
@@ -663,13 +897,18 @@ function validarQuantidades() {
                 ".";
 
         } else if (
+
             !precisaoValida ||
+
             (!fracionada && !Number.isInteger(valor))
+
         ) {
 
             mensagem = item.nome + (
                 fracionada
+
                     ? ": informe um valor com até três casas decimais."
+
                     : ": utilize somente números inteiros para a unidade " +
                         unidade + "."
             );
@@ -678,9 +917,13 @@ function validarQuantidades() {
         campo.setCustomValidity(mensagem);
 
         if (mensagem) {
+
             abrirAba(item.aba);
+
             mostrarErro(mensagem);
+
             campo.focus();
+
             campo.reportValidity();
 
             return false;
@@ -692,12 +935,17 @@ function validarQuantidades() {
 
 // PREENCHIMENTO DO FORMULÁRIO
 
-function preencherFormulario(produto = {}, duplicar = false) {
+function preencherFormulario(
+    produto = {},
+    duplicar = false
+) {
     codigoAtual = duplicar
         ? null
         : produto.codigo || null;
 
-    produtoAtual = codigoAtual ? produto : null;
+    produtoAtual = codigoAtual
+        ? produto
+        : null;
 
     camposTexto.forEach(id => {
         el(id).value = produto[id] ?? "";
@@ -712,35 +960,44 @@ function preencherFormulario(produto = {}, duplicar = false) {
     );
 
     atualizarDescricaoComercial();
+
     preencherClassificacao(produto);
 
-    el("codigo").value = codigoAtual || proximoCodigo();
+    el("codigo").value =
+        codigoAtual || proximoCodigo();
 
-    el("unidade").value = produto.unidade || "UN";
+    el("unidade").value =
+        produto.unidade || "UN";
 
-    el("situacao").value = produto.ativo === false
-        ? "inativo"
-        : "ativo";
+    el("situacao").value =
+        produto.ativo === false
+            ? "inativo"
+            : "ativo";
 
-    el("custo").value = !Number.isFinite(produto.custo)
-        ? ""
-        : (produto.custo / 100).toFixed(2);
+    el("custo").value =
+        !Number.isFinite(produto.custo)
+            ? ""
+            : (produto.custo / 100).toFixed(2);
 
-    el("venda").value = !Number.isFinite(produto.venda)
-        ? ""
-        : (produto.venda / 100).toFixed(2);
+    el("venda").value =
+        !Number.isFinite(produto.venda)
+            ? ""
+            : (produto.venda / 100).toFixed(2);
 
-    el("estoque").value = codigoAtual
-        ? produto.estoque
-        : 0;
+    el("estoque").value =
+        codigoAtual
+            ? produto.estoque
+            : 0;
 
-    el("minimo").value = Number.isFinite(produto.minimo)
-        ? produto.minimo
-        : 0;
+    el("minimo").value =
+        Number.isFinite(produto.minimo)
+            ? produto.minimo
+            : 0;
 
-    el("seguranca").value = Number.isFinite(produto.seguranca)
-        ? produto.seguranca
-        : 0;
+    el("seguranca").value =
+        Number.isFinite(produto.seguranca)
+            ? produto.seguranca
+            : 0;
 
     el("controlaLote").checked =
         Boolean(produto.controlaLote);
@@ -755,17 +1012,24 @@ function preencherFormulario(produto = {}, duplicar = false) {
 
     el("outrosFornecedores").value =
         Array.isArray(produto.outrosFornecedores)
+
             ? produto.outrosFornecedores.join("\n")
+
             : String(produto.outrosFornecedores || "");
 
-    editorFornecedores.preencher(produto, duplicar);
+    editorFornecedores.preencher(
+        produto,
+        duplicar
+    );
 
     if (duplicar) {
         el("ean").value = "";
     }
 
     atualizarPrecisaoQuantidades();
+
     sincronizarAcrescimo();
+
     atualizarTitulo();
 
     ultimaPrecificacaoConfirmacao = null;
@@ -801,27 +1065,38 @@ function obterDadosFormulario() {
     return {
         ...dados,
 
-        ativo: el("situacao").value === "ativo",
+        ativo:
+            el("situacao").value === "ativo",
 
-        custo: precoEmCentavos("custo"),
+        custo:
+            precoEmCentavos("custo"),
 
-        venda: precoEmCentavos("venda"),
+        venda:
+            precoEmCentavos("venda"),
 
         precoAbaixoCustoAutorizado:
+
             precoEmCentavos("venda") <
                 precoEmCentavos("custo") &&
+
             el("aceitarPrecoAbaixoCusto").checked &&
+
             !el("aceitarPrecoAbaixoCusto").disabled,
 
-        estoque: el("estoque").valueAsNumber,
+        estoque:
+            el("estoque").valueAsNumber,
 
-        minimo: el("minimo").valueAsNumber,
+        minimo:
+            el("minimo").valueAsNumber,
 
-        seguranca: el("seguranca").valueAsNumber,
+        seguranca:
+            el("seguranca").valueAsNumber,
 
-        controlaLote: el("controlaLote").checked,
+        controlaLote:
+            el("controlaLote").checked,
 
-        controlaValidade: el("controlaValidade").checked,
+        controlaValidade:
+            el("controlaValidade").checked,
 
         ...editorFornecedores.dados()
     };
@@ -832,18 +1107,22 @@ function obterDadosFormulario() {
 function validarFormulario() {
     atualizarIndicadores();
 
-    const descricaoComercial = el("descricaoComercial");
+    const descricaoComercial =
+        el("descricaoComercial");
 
     const comercialVazia =
         !descricaoComercial.value.trim();
 
     descricaoComercial.setCustomValidity(
         comercialVazia
+
             ? "Informe a descrição comercial do produto."
+
             : ""
     );
 
     if (comercialVazia) {
+
         abrirAba("geral");
 
         mostrarErro(
@@ -851,6 +1130,7 @@ function validarFormulario() {
         );
 
         descricaoComercial.focus();
+
         descricaoComercial.reportValidity();
 
         return false;
@@ -861,6 +1141,7 @@ function validarFormulario() {
     if (!editorFornecedores.validar()) return false;
 
     ["descricao"].forEach(id => {
+
         const campo = el(id);
 
         campo.setCustomValidity(
@@ -872,14 +1153,21 @@ function validarFormulario() {
 
     const invalido = [
         ...form.querySelectorAll("input, select, textarea")
-    ].find(campo => !campo.checkValidity());
+    ].find(campo =>
+        !campo.checkValidity()
+    );
 
     if (invalido) {
+
         abrirAba(
-            invalido.closest("[data-secao]").dataset.secao
+            invalido.closest("[data-secao]")
+                .dataset.secao
         );
 
-        if (invalido.id === "aceitarPrecoAbaixoCusto") {
+        if (
+            invalido.id === "aceitarPrecoAbaixoCusto"
+        ) {
+
             mostrarErro(
                 "Confirme que está ciente do prejuízo antes de salvar o produto."
             );
@@ -898,49 +1186,69 @@ function validarFormulario() {
 // EVENTOS DO FORMULÁRIO
 
 form.addEventListener("input", evento => {
+
     evento.target.setCustomValidity?.("");
 
     mostrarErro("");
 
-    if (evento.target.id === "descricaoComercial") {
+    if (
+        evento.target.id === "descricaoComercial"
+    ) {
+
         descricaoComercialManual = true;
 
     } else if (
         evento.target.id === "descricao" ||
         evento.target.id === "marca"
     ) {
+
         atualizarDescricaoComercial();
     }
 
     if (evento.target.id === "unidade") {
+
         atualizarPrecisaoQuantidades();
+
         editorFornecedores.alterarUnidade();
     }
 
     if (evento.target.id === "venda") {
+
         sincronizarAcrescimo();
 
     } else if (
         evento.target.id === "percentualDesejado"
     ) {
+
         aplicarAcrescimoDesejado();
 
-    } else if (evento.target.id === "custo") {
+    } else if (
+        evento.target.id === "custo"
+    ) {
+
         if (modoPrecificacao === "acrescimo") {
+
             aplicarAcrescimoDesejado();
+
         } else {
+
             sincronizarAcrescimo();
         }
     }
 
     atualizarIndicadores();
+
     atualizarTitulo();
+
     atualizarEstadoSalvamento();
 });
 
 form.addEventListener("change", evento => {
+
     if (evento?.target?.id === "unidade") {
+
         atualizarPrecisaoQuantidades();
+
         editorFornecedores.alterarUnidade();
     }
 
@@ -950,9 +1258,13 @@ form.addEventListener("change", evento => {
 // SALVAMENTO DO PRODUTO
 
 form.addEventListener("submit", evento => {
+
     evento.preventDefault();
 
-    if (estadoInicial === null || form.hidden) return;
+    if (
+        estadoInicial === null ||
+        form.hidden
+    ) return;
 
     atualizarEstadoSalvamento();
 
@@ -963,17 +1275,25 @@ form.addEventListener("submit", evento => {
     if (!validarFormulario()) return;
 
     try {
+
         const dados = obterDadosFormulario();
+
         const registros = listarProdutos();
+
+        // DUPLICIDADE DE CÓDIGO DE BARRAS
 
         if (
             dados.ean &&
             registros.some(p =>
+
                 p.codigo !== codigoAtual &&
+
                 String(p.ean || "").toUpperCase() ===
                     dados.ean.toUpperCase()
+
             )
         ) {
+
             abrirAba("geral");
 
             el("ean").focus();
@@ -985,10 +1305,15 @@ form.addEventListener("submit", evento => {
             return;
         }
 
+        // DUPLICIDADE DE DESCRIÇÃO
+
         const nomeDuplicado = registros.some(p =>
+
             p.codigo !== codigoAtual &&
+
             normalizarTexto(p.descricao) ===
                 normalizarTexto(dados.descricao)
+
         );
 
         if (
@@ -998,10 +1323,14 @@ form.addEventListener("submit", evento => {
             )
         ) return;
 
+        // ALTERAÇÃO DE CLASSIFICAÇÃO
+
         if (
             produtoAtual &&
+
             descreverClassificacao(produtoAtual) !==
                 descreverClassificacao(dados) &&
+
             !window.confirm(
                 "Confirma a alteração da classificação do produto?"
             )
@@ -1009,9 +1338,13 @@ form.addEventListener("submit", evento => {
 
         const novo = !codigoAtual;
 
-        const produto = gravarProduto(dados, codigoAtual);
+        const produto = gravarProduto(
+            dados,
+            codigoAtual
+        );
 
         codigoAtual = produto.codigo;
+
         produtoAtual = produto;
 
         preencherFormulario(produto);
@@ -1027,11 +1360,14 @@ form.addEventListener("submit", evento => {
 
         mostrarAviso(
             novo
+
                 ? "Produto cadastrado com sucesso!"
+
                 : "Alterações salvas com sucesso!"
         );
 
     } catch (erro) {
+
         mostrarErro(erro.message);
     }
 });
@@ -1039,7 +1375,9 @@ form.addEventListener("submit", evento => {
 // NOVO PRODUTO SEM LIMPAR DADOS
 
 el("novoSemLimpar").addEventListener("click", () => {
+
     try {
+
         if (!window.confirm(
             "Criar um novo cadastro mantendo os dados atuais, sem copiar código, código de barras, estoque ou histórico?"
         )) return;
@@ -1068,6 +1406,7 @@ el("novoSemLimpar").addEventListener("click", () => {
         el("descricao").focus();
 
     } catch (erro) {
+
         mostrarErro(erro.message);
     }
 });
@@ -1075,22 +1414,28 @@ el("novoSemLimpar").addEventListener("click", () => {
 // IMPRESSÃO DE ETIQUETAS
 
 el("imprimirEtiqueta").addEventListener("click", () => {
+
     mostrarAviso(
         "A impressão de etiquetas será implementada em uma etapa própria."
     );
 });
 
-// ALTERAÇÕES NÃO SALVAS
+// PROTEÇÃO CONTRA PERDA DE ALTERAÇÕES
 
 window.addEventListener("beforeunload", evento => {
+
     if (
         estadoInicial !== null &&
+
         (
             cadastroDuplicado ||
+
             capturarEstadoFormulario() !== estadoInicial
         )
     ) {
+
         evento.preventDefault();
+
         evento.returnValue = "";
     }
 });
@@ -1098,6 +1443,7 @@ window.addEventListener("beforeunload", evento => {
 // MENU LATERAL
 
 const sidebar = el("sidebar");
+
 const botaoMenu = el("botaoMenu");
 
 const telaMobile = window.matchMedia(
@@ -1107,40 +1453,61 @@ const telaMobile = window.matchMedia(
 function atualizarMenu() {
     botaoMenu.setAttribute(
         "aria-expanded",
+
         String(
             telaMobile.matches
+
                 ? sidebar.classList.contains("aberta")
-                : !document.body.classList.contains("menu-recolhido")
+
+                : !document.body.classList.contains(
+                    "menu-recolhido"
+                )
         )
     );
 }
 
-botaoMenu.setAttribute("aria-controls", "sidebar");
+botaoMenu.setAttribute(
+    "aria-controls",
+    "sidebar"
+);
 
 botaoMenu.addEventListener("click", () => {
+
     if (telaMobile.matches) {
+
         sidebar.classList.toggle("aberta");
+
     } else {
-        document.body.classList.toggle("menu-recolhido");
+
+        document.body.classList.toggle(
+            "menu-recolhido"
+        );
     }
 
     atualizarMenu();
 });
 
 telaMobile.addEventListener("change", () => {
+
     sidebar.classList.remove("aberta");
 
-    document.body.classList.remove("menu-recolhido");
+    document.body.classList.remove(
+        "menu-recolhido"
+    );
 
     atualizarMenu();
 });
 
 document.addEventListener("click", evento => {
+
     if (
         telaMobile.matches &&
+
         !sidebar.contains(evento.target) &&
+
         !botaoMenu.contains(evento.target)
     ) {
+
         sidebar.classList.remove("aberta");
 
         atualizarMenu();
@@ -1149,6 +1516,7 @@ document.addEventListener("click", evento => {
     const botao = evento.target.closest("[data-modulo]");
 
     if (botao) {
+
         mostrarAviso(
             botao.textContent.trim() +
             ": módulo em desenvolvimento."
@@ -1157,10 +1525,12 @@ document.addEventListener("click", evento => {
 });
 
 document.addEventListener("keydown", evento => {
+
     if (
         evento.key === "Escape" &&
         sidebar.classList.contains("aberta")
     ) {
+
         sidebar.classList.remove("aberta");
 
         atualizarMenu();
@@ -1172,6 +1542,7 @@ document.addEventListener("keydown", evento => {
 // PERFIL
 
 el("botaoPerfil").addEventListener("click", () => {
+
     mostrarAviso(
         "O perfil será disponibilizado junto ao módulo de usuários."
     );
@@ -1191,6 +1562,7 @@ function atualizarNotificacoes() {
     let lidas = [];
 
     try {
+
         const salvas = JSON.parse(
             localStorage.getItem(
                 "gestao360-notificacoes-lidas"
@@ -1198,6 +1570,7 @@ function atualizarNotificacoes() {
         );
 
         if (Array.isArray(salvas)) {
+
             lidas = salvas;
         }
 
@@ -1207,14 +1580,17 @@ function atualizarNotificacoes() {
         id => !lidas.includes(id)
     ).length;
 
-    el("contadorNotificacoes").textContent = quantidade;
+    el("contadorNotificacoes").textContent =
+        quantidade;
 
-    el("contadorNotificacoes").hidden = quantidade === 0;
+    el("contadorNotificacoes").hidden =
+        quantidade === 0;
 }
 
-// INICIALIZAÇÃO
+// INICIALIZAÇÃO DA PÁGINA
 
 try {
+
     const id =
         params.get("id") ||
         params.get("duplicar");
@@ -1224,6 +1600,7 @@ try {
         : null;
 
     if (id && !produto) {
+
         throw new Error(
             "Produto não encontrado. Volte à listagem."
         );
@@ -1233,13 +1610,19 @@ try {
         params.has("duplicar") &&
         !params.has("id");
 
-    preencherFormulario(produto || {}, duplicado);
+    preencherFormulario(
+        produto || {},
+        duplicado
+    );
 
-    abrirAba(params.get("aba") || "geral");
+    abrirAba(
+        params.get("aba") || "geral"
+    );
 
     registrarEstadoFormulario(duplicado);
 
 } catch (erro) {
+
     mostrarErro(erro.message);
 
     form.hidden = true;
@@ -1250,4 +1633,5 @@ try {
 }
 
 atualizarMenu();
+
 atualizarNotificacoes();

@@ -1,3 +1,10 @@
+import {
+    listarSetores,
+    listarClassificacoesEstruturadas,
+    adicionarClassificacaoEstruturada,
+    resolverClassificacao
+} from "./setores-dados.js";
+
 const demonstrativos = [
     { codigo: "000001", ean: "2000000000001", descricao: "Banana prata", setor: "Hortifruti", categoria: "Frutas", subcategoria: "Banana", fornecedor: "Fornecedor Hortifruti A", unidade: "KG", custo: 370, venda: 599, estoque: 38.5, minimo: 15, ativo: true },
     { codigo: "000002", ean: "2000000000002", descricao: "Tomate", setor: "Hortifruti", categoria: "Legumes", subcategoria: "Tomate", fornecedor: "Fornecedor Hortifruti A", unidade: "KG", custo: 420, venda: 699, estoque: 6.2, minimo: 10, ativo: true },
@@ -17,120 +24,73 @@ const demonstrativos = [
 
 const setoresIniciais = {
     "Hortifruti": [
-        "Frutas",
-        "Verduras",
-        "Legumes",
-        "Tubérculos",
-        "Temperos frescos",
-        "Ervas"
+        "Frutas", "Verduras", "Legumes",
+        "Tubérculos", "Temperos frescos", "Ervas"
     ],
 
     "Mercearia": [
-        "Grãos e cereais",
-        "Massas",
-        "Farinhas",
-        "Açúcares",
-        "Cafés",
-        "Chás",
-        "Óleos e azeites",
-        "Molhos e condimentos",
-        "Enlatados e conservas",
-        "Ovos",
-        "Biscoitos",
-        "Matinais"
+        "Grãos e cereais", "Massas", "Farinhas",
+        "Açúcares", "Cafés", "Chás", "Óleos e azeites",
+        "Molhos e condimentos", "Enlatados e conservas",
+        "Ovos", "Biscoitos", "Matinais"
     ],
 
     "Bomboniere": [
-        "Chocolates",
-        "Balas e caramelos",
-        "Chicletes",
-        "Doces",
-        "Pirulitos",
-        "Confeitos"
+        "Chocolates", "Balas e caramelos", "Chicletes",
+        "Doces", "Pirulitos", "Confeitos"
     ],
 
     "Bebidas": [
-        "Águas",
-        "Refrigerantes",
-        "Sucos",
-        "Energéticos",
-        "Isotônicos",
-        "Bebidas alcoólicas"
+        "Águas", "Refrigerantes", "Sucos",
+        "Energéticos", "Isotônicos", "Bebidas alcoólicas"
     ],
 
     "Laticínios": [
-        "Leites",
-        "Queijos",
-        "Iogurtes",
-        "Manteigas",
-        "Requeijões",
-        "Frios",
-        "Creme de leite"
+        "Leites", "Queijos", "Iogurtes",
+        "Manteigas", "Requeijões", "Frios", "Creme de leite"
     ],
 
     "Padaria": [
-        "Pães",
-        "Bolos",
-        "Pães de queijo",
-        "Confeitaria",
-        "Salgados"
+        "Pães", "Bolos", "Pães de queijo",
+        "Confeitaria", "Salgados"
     ],
 
     "Açougue": [
-        "Carnes bovinas",
-        "Carnes suínas",
-        "Aves",
-        "Cortes especiais",
-        "Embutidos"
+        "Carnes bovinas", "Carnes suínas",
+        "Aves", "Cortes especiais", "Embutidos"
     ],
 
     "Congelados": [
-        "Pizzas",
-        "Sorvetes",
-        "Empanados",
-        "Massas congeladas",
-        "Vegetais congelados",
+        "Pizzas", "Sorvetes", "Empanados",
+        "Massas congeladas", "Vegetais congelados",
         "Pratos prontos"
     ],
 
     "Limpeza": [
-        "Lavanderia",
-        "Detergentes",
-        "Desinfetantes",
-        "Limpeza geral",
-        "Esponjas e panos",
+        "Lavanderia", "Detergentes", "Desinfetantes",
+        "Limpeza geral", "Esponjas e panos",
         "Acessórios de limpeza"
     ],
 
     "Higiene e perfumaria": [
-        "Higiene bucal",
-        "Higiene corporal",
-        "Cabelos",
-        "Desodorantes",
-        "Papel higiênico",
+        "Higiene bucal", "Higiene corporal",
+        "Cabelos", "Desodorantes", "Papel higiênico",
         "Cuidados pessoais"
     ],
 
     "Pet shop": [
-        "Rações",
-        "Petiscos",
-        "Higiene animal",
-        "Acessórios"
+        "Rações", "Petiscos",
+        "Higiene animal", "Acessórios"
     ],
 
     "Utilidades domésticas": [
-        "Descartáveis",
-        "Utensílios de cozinha",
-        "Embalagens",
-        "Organização",
-        "Papelaria"
+        "Descartáveis", "Utensílios de cozinha",
+        "Embalagens", "Organização", "Papelaria"
     ],
 
     "Produção própria": [
-        "Sucos naturais",
-        "Saladas",
-        "Frutas processadas",
-        "Legumes processados",
+        "Sucos naturais", "Saladas",
+        "Frutas processadas", "Legumes processados",
         "Refeições prontas"
     ]
 };
@@ -148,7 +108,7 @@ export const CHAVE_PRODUTOS = "gestao360-produtos-v1";
 
 const CHAVE_CLASSIFICACOES = "gestao360-classificacoes-v1";
 
-// NORMALIZAÇÃO DE TEXTOS
+// NORMALIZAÇÃO
 
 export function normalizarTexto(valor) {
     return String(valor ?? "")
@@ -158,7 +118,7 @@ export function normalizarTexto(valor) {
         .trim();
 }
 
-// LISTAGEM DE PRODUTOS
+// LISTAGEM DOS PRODUTOS
 
 export function listarProdutos() {
     const salvos = localStorage.getItem(CHAVE_PRODUTOS);
@@ -185,39 +145,53 @@ export function listarProdutos() {
         );
     }
 
+    const setores = listarSetores();
+
     return produtos.map(produto => {
+        let classificacao;
+
         if (produto.setor) {
-            return {
-                ...produto,
+
+            classificacao = {
+                setor: produto.setor,
+                categoria: produto.categoria || "",
                 subcategoria: produto.subcategoria || ""
+            };
+
+        } else {
+
+            const setor = produto.categoria || "Geral";
+
+            const exemplo = demonstrativos.find(p =>
+                p.codigo === produto.codigo &&
+                p.setor === setor &&
+                normalizarTexto(p.descricao) ===
+                    normalizarTexto(produto.descricao)
+            );
+
+            classificacao = {
+                setor,
+                categoria: exemplo?.categoria || "Geral",
+                subcategoria: exemplo?.subcategoria || ""
             };
         }
 
-        const setor = produto.categoria || "Geral";
-
-        const exemplo = demonstrativos.find(p =>
-            p.codigo === produto.codigo &&
-            p.setor === setor &&
-            normalizarTexto(p.descricao) ===
-                normalizarTexto(produto.descricao)
-        );
-
         return {
             ...produto,
-            setor,
-            categoria: exemplo?.categoria || "Geral",
-            subcategoria: exemplo?.subcategoria || ""
+            ...resolverClassificacao(classificacao, setores)
         };
 
     }).sort((a, b) =>
+
         a.descricao.localeCompare(b.descricao, "pt-BR", {
             sensitivity: "base",
             numeric: true
         }) || a.codigo.localeCompare(b.codigo)
+
     );
 }
 
-// CLASSIFICAÇÃO DOS PRODUTOS
+// CLASSIFICAÇÕES
 
 function chaveClassificacao(p) {
     return [
@@ -227,7 +201,9 @@ function chaveClassificacao(p) {
     ].map(normalizarTexto).join("|");
 }
 
-export function listarClassificacoes() {
+export function listarClassificacoes(
+    { incluirInativos = true } = {}
+) {
     const salvas = JSON.parse(
         localStorage.getItem(CHAVE_CLASSIFICACOES) || "[]"
     );
@@ -244,7 +220,6 @@ export function listarClassificacoes() {
         ...salvas
     ];
 
-    // Preserva os nomes já utilizados pela empresa.
     const padrao = classificacoesIniciais.map(item => {
         const setor = existentes.find(p =>
             normalizarTexto(p.setor) ===
@@ -265,98 +240,26 @@ export function listarClassificacoes() {
         };
     });
 
-    const registros = [
-        ...existentes,
-        ...padrao
-    ];
-
-    const unicos = new Map();
-
-    registros.forEach(p => {
-        const item = {
-            setor: p.setor || "",
-            categoria: p.categoria || "",
-            subcategoria: p.subcategoria || ""
-        };
-
-        const chave = chaveClassificacao(item);
-
-        if (item.setor && !unicos.has(chave)) {
-            unicos.set(chave, item);
-        }
-    });
-
-    return [...unicos.values()];
+    return listarClassificacoesEstruturadas(
+        [...existentes, ...padrao],
+        { incluirInativos }
+    );
 }
 
-// CADASTRO DE SETORES, CATEGORIAS E SUBCATEGORIAS
+// CADASTRO DE CLASSIFICAÇÕES
 
 export function adicionarClassificacao(
     setor,
     categoria = "",
     subcategoria = ""
 ) {
-    const limpar = valor =>
-        String(valor).trim().replace(/\s+/g, " ");
+    listarClassificacoes();
 
-    const item = {
-        setor: limpar(setor),
-        categoria: limpar(categoria),
-        subcategoria: limpar(subcategoria)
-    };
-
-    if (
-        !item.setor ||
-        (item.subcategoria && !item.categoria) ||
-        Object.values(item).some(v =>
-            v.length > 60 || v === "__novo__"
-        )
-    ) {
-        throw new Error(
-            "Informe uma classificação válida, com até 60 caracteres."
-        );
-    }
-
-    const classificacoes = listarClassificacoes();
-
-    const setorExistente = classificacoes.find(p =>
-        normalizarTexto(p.setor) ===
-            normalizarTexto(item.setor)
+    return adicionarClassificacaoEstruturada(
+        setor,
+        categoria,
+        subcategoria
     );
-
-    if (setorExistente) {
-        item.setor = setorExistente.setor;
-    }
-
-    const categoriaExistente = classificacoes.find(p =>
-        p.setor === item.setor &&
-        normalizarTexto(p.categoria) ===
-            normalizarTexto(item.categoria)
-    );
-
-    if (categoriaExistente) {
-        item.categoria = categoriaExistente.categoria;
-    }
-
-    const existente = classificacoes.find(p =>
-        chaveClassificacao(p) ===
-            chaveClassificacao(item)
-    );
-
-    if (existente) {
-        return existente;
-    }
-
-    const salvas = JSON.parse(
-        localStorage.getItem(CHAVE_CLASSIFICACOES) || "[]"
-    );
-
-    localStorage.setItem(
-        CHAVE_CLASSIFICACOES,
-        JSON.stringify([...salvas, item])
-    );
-
-    return item;
 }
 
 export function descreverClassificacao(p) {
@@ -407,22 +310,14 @@ export function calcularPrecoVenda(
     return preco;
 }
 
-// VÍNCULOS E HISTÓRICO POR FORNECEDOR
+// FORNECEDORES E HISTÓRICO DE PREÇOS
 
 const UNIDADES_VENDA = [
-    "UN",
-    "KG",
-    "CX",
-    "L",
-    "PCT",
-    "DZ"
+    "UN", "KG", "CX", "L", "PCT", "DZ"
 ];
 
 const UNIDADES_COMPRA = [
-    ...UNIDADES_VENDA,
-    "FD",
-    "SC",
-    "BDJ"
+    ...UNIDADES_VENDA, "FD", "SC", "BDJ"
 ];
 
 function fatorValido(fator, unidadeVenda) {
@@ -455,9 +350,7 @@ function dataValida(data) {
 
 function normalizarRegistroPreco(registro) {
     if (!registro || typeof registro !== "object") {
-        throw new Error(
-            "Registro de preço inválido."
-        );
+        throw new Error("Registro de preço inválido.");
     }
 
     const {
@@ -501,7 +394,7 @@ function normalizarRegistroPreco(registro) {
     };
 }
 
-// COTAÇÕES DE FORNECEDORES
+// COTAÇÕES DOS FORNECEDORES
 
 export function criarCotacaoFornecedor(dados) {
     const id =
@@ -547,7 +440,8 @@ export function listarHistoricoPrecosFornecedor(
 
         .filter(registro =>
             (!origem || registro.origem === origem) &&
-            (!unidadeVenda || registro.unidadeVenda === unidadeVenda)
+            (!unidadeVenda ||
+                registro.unidadeVenda === unidadeVenda)
         )
 
         .sort((a, b) =>
@@ -557,10 +451,7 @@ export function listarHistoricoPrecosFornecedor(
         );
 }
 
-export function variacaoPrecoFornecedor(
-    atual,
-    anterior
-) {
+export function variacaoPrecoFornecedor(atual, anterior) {
     if (
         !atual ||
         !anterior ||
@@ -606,6 +497,7 @@ export function normalizarVinculosFornecedores(
     const codigos = new Set();
 
     const normalizados = vinculos.map(vinculo => {
+
         if (!vinculo || typeof vinculo !== "object") {
             throw new Error(
                 "Vínculo de fornecedor inválido."
@@ -690,7 +582,7 @@ export function normalizarVinculosFornecedores(
     return normalizados;
 }
 
-// PROTEÇÃO DOS HISTÓRICOS
+// PROTEÇÃO DO HISTÓRICO DE PREÇOS
 
 function validarHistoricosPreservados(
     anteriores,
@@ -727,7 +619,7 @@ function validarHistoricosPreservados(
     }
 }
 
-// BUSCA DE PRODUTOS
+// BUSCA DE PRODUTO
 
 export function buscarProduto(codigo) {
     return listarProdutos().find(
@@ -748,7 +640,7 @@ export function proximoCodigo(
     ).padStart(6, "0");
 }
 
-// SALVAMENTO DO PRODUTO
+// SALVAMENTO DE PRODUTOS
 
 export function salvarProduto(dados, codigo = null) {
     const produtos = listarProdutos();
@@ -792,7 +684,52 @@ export function salvarProduto(dados, codigo = null) {
         );
     }
 
-    // Venda abaixo do custo.
+    // INTEGRAÇÃO COM SETORES E CATEGORIAS
+
+    const classificacoes = listarClassificacoes();
+
+    const classificacao = resolverClassificacao(dados);
+
+    const registroClassificacao = classificacoes.find(item =>
+        chaveClassificacao(item) ===
+            chaveClassificacao(classificacao)
+    );
+
+    if (
+        !registroClassificacao ||
+        !registroClassificacao.categoria
+    ) {
+        throw new Error(
+            "Selecione um setor e uma categoria cadastrados."
+        );
+    }
+
+    const manteveClassificacao =
+        anterior &&
+        chaveClassificacao(anterior) ===
+            chaveClassificacao(classificacao);
+
+    if (
+        !registroClassificacao.ativa &&
+        !manteveClassificacao
+    ) {
+        throw new Error(
+            "Selecione uma classificação ativa."
+        );
+    }
+
+    dados = {
+        ...dados,
+        ...classificacao,
+
+        setorId: registroClassificacao.setorId,
+
+        categoriaId: registroClassificacao.categoriaId,
+
+        subcategoriaId: registroClassificacao.subcategoriaId
+    };
+
+    // VALIDAÇÃO DE VENDA ABAIXO DO CUSTO
 
     const precoAbaixoCusto =
         dados.venda < dados.custo;
@@ -810,7 +747,7 @@ export function salvarProduto(dados, codigo = null) {
         );
     }
 
-    // Vínculos de fornecedores.
+    // FORNECEDORES VINCULADOS
 
     const vinculos = Object.hasOwn(
         dados,
@@ -835,7 +772,7 @@ export function salvarProduto(dados, codigo = null) {
         v => v.preferencial
     );
 
-    // Validação do código de barras.
+    // VALIDAÇÃO DO CÓDIGO DE BARRAS
 
     const ean = dados.ean.trim();
 
@@ -851,6 +788,8 @@ export function salvarProduto(dados, codigo = null) {
             "Este código de barras já pertence a outro produto."
         );
     }
+
+    // ESTRUTURA DO PRODUTO
 
     const produto = {
         ...anterior,
@@ -880,7 +819,7 @@ export function salvarProduto(dados, codigo = null) {
         ]
     };
 
-    // Histórico de alterações.
+    // HISTÓRICO DE ALTERAÇÕES
 
     const alterouPreco = anterior && (
         anterior.custo !== produto.custo ||

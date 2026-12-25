@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Gestão360 | Setores e categorias</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/setores.css">
+
+    <script type="module" src="../js/setores.js"></script>
+</head>
+
+<body>
+
+    <aside class="sidebar" id="sidebar">
+
+        <a href="../index.html" class="logo">
+            <i class="bi bi-hexagon-fill"></i>
+            <span>Gestão360</span>
+        </a>
+
+        <nav class="menu" aria-label="Menu principal">
+
+            <div class="menu-grupo">
+                <h3>Operação</h3>
+
+                <a href="../index.html" class="menu-item">
+                    <i class="bi bi-house-door"></i>
+                    <span>Visão geral</span>
+                </a>
+
+                <a href="produtos.html" class="menu-item">
+                    <i class="bi bi-box-seam"></i>
+                    <span>Produtos</span>
+                </a>
+
+                <a href="setores.html" class="menu-item ativo" aria-current="page">
+                    <i class="bi bi-diagram-3"></i>
+                    <span>Setores e categorias</span>
+                </a>
+
+                <a href="compras.html" class="menu-item">
+                    <i class="bi bi-cart3"></i>
+                    <span>Compras e fornecedores</span>
+                </a>
+
+                <button class="menu-item" data-modulo="vendas">
+                    <i class="bi bi-shop"></i>
+                    <span>Vendas</span>
+                </button>
+
+                <button class="menu-item" data-modulo="estoque">
+                    <i class="bi bi-boxes"></i>
+                    <span>Estoque</span>
+                </button>
+
+                <button class="menu-item" data-modulo="producao">
+                    <i class="bi bi-clipboard-check"></i>
+                    <span>Produção e fichas técnicas</span>
+                </button>
+
+                <button class="menu-item" data-modulo="inventario">
+                    <i class="bi bi-clipboard-data"></i>
+                    <span>Inventário e perdas</span>
+                </button>
+
+            </div>
+
+            <div class="menu-grupo">
+                <h3>Gestão</h3>
+
+                <button class="menu-item" data-modulo="financeiro">
+                    <i class="bi bi-currency-dollar"></i>
+                    <span>Financeiro</span>
+                </button>
+
+                <button class="menu-item" data-modulo="fiscal">
+                    <i class="bi bi-receipt"></i>
+                    <span>Fiscal e tributário</span>
+                </button>
+
+                <button class="menu-item" data-modulo="clientes">
+                    <i class="bi bi-people"></i>
+                    <span>Clientes</span>
+                </button>
+
+                <button class="menu-item" data-modulo="relatorios">
+                    <i class="bi bi-bar-chart"></i>
+                    <span>Relatórios e indicadores</span>
+                </button>
+
+                <button class="menu-item" data-modulo="sazonal">
+                    <i class="bi bi-calendar3"></i>
+                    <span>Análise sazonal</span>
+                </button>
+
+                <button class="menu-item" data-modulo="inteligencia">
+                    <i class="bi bi-graph-up-arrow"></i>
+                    <span>Inteligência de negócios</span>
+                </button>
+
+            </div>
+
+            <div class="menu-grupo">
+                <h3>Administração</h3>
+
+                <button class="menu-item" data-modulo="empresas">
+                    <i class="bi bi-buildings"></i>
+                    <span>Empresas e filiais</span>
+                </button>
+
+                <button class="menu-item" data-modulo="usuarios">
+                    <i class="bi bi-person-gear"></i>
+                    <span>Usuários e acessos</span>
+                </button>
+
+                <button class="menu-item" data-modulo="importacao">
+                    <i class="bi bi-arrow-left-right"></i>
+                    <span>Importação e migração</span>
+                </button>
+
+                <button class="menu-item" data-modulo="seguranca">
+                    <i class="bi bi-database-lock"></i>
+                    <span>Segurança e backups</span>
+                </button>
+
+                <button class="menu-item" data-modulo="configuracoes">
+                    <i class="bi bi-gear"></i>
+                    <span>Configurações</span>
+                </button>
+
+                <button class="menu-item" data-modulo="suporte">
+                    <i class="bi bi-headset"></i>
+                    <span>Central de suporte</span>
+                </button>
+
+            </div>
+
+        </nav>
+
+        <button class="empresa-atual" data-modulo="empresas">
+            <i class="bi bi-shop-window"></i>
+            <span>Mercado Exemplo</span>
+        </button>
+
+    </aside>
+
+    <div class="area-principal">
+
+        <header class="topbar">
+
+            <button class="botao-menu" id="botaoMenu" aria-label="Alternar menu lateral">
+                <i class="bi bi-list"></i>
+            </button>
+
+            <form class="busca-global" action="produtos.html" role="search">
+
+                <i class="bi bi-search"></i>
+
+                <input
+                    type="search"
+                    name="busca"
+                    placeholder="Buscar produto na listagem..."
+                    aria-label="Buscar produto"
+                >
+
+            </form>
+
+            <div class="acoes-topbar">
+
+                <a class="botao-notificacoes" href="../index.html" aria-label="Notificações na visão geral">
+                    <i class="bi bi-bell"></i>
+                    <span id="contadorNotificacoes" class="contador-notificacoes" hidden></span>
+                </a>
+
+                <button class="perfil-usuario" id="botaoPerfil">
+                    <span class="avatar">JV</span>
+                    <span>João Victor</span>
+                    <i class="bi bi-chevron-down"></i>
+                </button>
+
+            </div>
+
+        </header>
+
+        <main class="dashboard pagina-setores">
+
+            <!-- CABEÇALHO -->
+
+            <div class="cabecalho-setores">
+
+                <section class="cabecalho-dashboard">
+
+                    <a href="produtos.html" class="voltar-produtos">
+                        <i class="bi bi-arrow-left"></i>
+                        Produtos
+                    </a>
+
+                    <h1>Setores e categorias</h1>
+
+                    <p>
+                        Organize a classificação dos produtos e acompanhe os objetivos de cada setor.
+                    </p>
+
+                </section>
+
+                <button type="button" class="botao-primario" id="novoSetor">
+                    <i class="bi bi-plus-lg"></i>
+                    Novo setor
+                </button>
+
+            </div>
+
+            <p id="erroSetores" class="mensagem-setores erro" role="alert" hidden></p>
+
+            <!-- INDICADORES -->
+
+            <section class="resumo-setores" aria-label="Resumo das classificações">
+
+                <article class="painel">
+
+                    <i class="bi bi-diagram-3 icone-resumo-setores" aria-hidden="true"></i>
+
+                    <span>Setores cadastrados</span>
+
+                    <strong id="totalSetores">—</strong>
+
+                </article>
+
+                <article class="painel">
+
+                    <i class="bi bi-check-circle icone-resumo-setores" aria-hidden="true"></i>
+
+                    <span>Setores ativos</span>
+
+                    <strong id="totalSetoresAtivos">—</strong>
+
+                </article>
+
+                <article class="painel">
+
+                    <i class="bi bi-folder2 icone-resumo-setores" aria-hidden="true"></i>
+
+                    <span>Categorias</span>
+
+                    <strong id="totalCategorias">—</strong>
+
+                </article>
+
+                <article class="painel">
+
+                    <i class="bi bi-folder-symlink icone-resumo-setores" aria-hidden="true"></i>
+
+                    <span>Subcategorias</span>
+
+                    <strong id="totalSubcategorias">—</strong>
+
+                </article>
+
+            </section>
+
+            <div class="layout-setores">
+
+                <!-- LISTAGEM DOS SETORES -->
+
+                <section class="painel painel-lista-setores" aria-labelledby="tituloListaSetores">
+
+                    <div class="cabecalho-painel">
+                        <h2 id="tituloListaSetores">Setores</h2>
+                    </div>
+
+                    <div class="filtros-setores">
+
+                        <label for="buscaSetores" class="campo-busca-setores">
+
+                            <i class="bi bi-search" aria-hidden="true"></i>
+
+                            <input
+                                type="search"
+                                id="buscaSetores"
+                                placeholder="Buscar setor..."
+                                aria-label="Buscar setor"
+                            >
+
+                        </label>
+
+                        <label class="filtro-situacao-setores">
+
+                            Situação
+
+                            <select id="filtroSituacaoSetores">
+                                <option value="todos">Todos</option>
+                                <option value="ativos">Ativos</option>
+                                <option value="inativos">Inativos</option>
+                            </select>
+
+                        </label>
+
+                    </div>
+
+                    <p id="listaSetoresVazia" class="estado-vazio-setores" hidden>
+                        Nenhum setor encontrado.
+                    </p>
+
+                    <div class="tabela-setores-scroll" id="tabelaSetores" hidden>
+
+                        <table class="tabela-setores">
+
+                            <thead>
+
+                                <tr>
+                                    <th scope="col">Setor</th>
+                                    <th scope="col">Categorias</th>
+                                    <th scope="col">Produtos</th>
+                                    <th scope="col">Situação</th>
+                                    <th scope="col">Ações</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="listaSetores"></tbody>
+
+                        </table>
+
+                    </div>
+
+                    <p
+                        class="rodape-lista-setores"
+                        id="quantidadeSetoresExibidos"
+                        aria-live="polite"
+                    ></p>
+
+                </section>
+
+                <!-- DETALHES DO SETOR -->
+
+                <div class="coluna-detalhes-setores">
+
+                    <section id="nenhumSetorSelecionado" class="painel estado-selecao-setor">
+
+                        <i class="bi bi-diagram-3" aria-hidden="true"></i>
+
+                        <h2>Selecione um setor</h2>
+
+                        <p>
+                            Consulte suas categorias ou cadastre um novo setor.
+                        </p>
+
+                    </section>
+
+                    <section id="painelDetalhesSetor" class="painel painel-detalhes-setor" hidden>
+
+                        <div class="cabecalho-painel">
+
+                            <h2 id="tituloDetalhesSetor">Dados do setor</h2>
+
+                            <button type="button" id="fecharSetor" class="botao-secundario">
+                                <i class="bi bi-x-lg"></i>
+                                Fechar
+                            </button>
+
+                        </div>
+
+                        <form id="formSetor" novalidate>
+
+                            <div class="grade-setores">
+
+                                <label class="campo-largo-setor">
+
+                                    Nome do setor *
+
+                                    <input
+                                        type="text"
+                                        id="nomeSetor"
+                                        required
+                                        maxlength="60"
+                                        autocomplete="off"
+                                    >
+
+                                </label>
+
+                                <label>
+
+                                    Situação
+
+                                    <select id="situacaoSetor">
+                                        <option value="ativo">Ativo</option>
+                                        <option value="inativo">Inativo</option>
+                                    </select>
+
+                                </label>
+
+                                <label>
+
+                                    Responsável
+
+                                    <input
+                                        type="text"
+                                        id="responsavelSetor"
+                                        maxlength="100"
+                                        autocomplete="off"
+                                    >
+
+                                </label>
+
+                                <label>
+
+                                    Meta mensal de faturamento (R$)
+
+                                    <input
+                                        type="number"
+                                        id="metaFaturamentoSetor"
+                                        min="0"
+                                        step="0.01"
+                                        placeholder="Opcional"
+                                    >
+
+                                </label>
+
+                                <label>
+
+                                    Meta de margem bruta (%)
+
+                                    <input
+                                        type="number"
+                                        id="metaMargemSetor"
+                                        min="0"
+                                        max="100"
+                                        step="0.01"
+                                        placeholder="Opcional"
+                                    >
+
+                                </label>
+
+                            </div>
+
+                            <p class="ajuda-setores">
+                                A margem bruta é calculada sobre o valor de venda.
+                                As metas são referências de gestão e não alteram os preços dos produtos.
+                            </p>
+
+                            <div class="resumo-vinculos-setor">
+
+                                <div>
+
+                                    <span>Produtos vinculados</span>
+
+                                    <strong id="produtosSetor">0</strong>
+
+                                </div>
+
+                                <div>
+
+                                    <span>Fornecedores do setor</span>
+
+                                    <strong id="fornecedoresSetor">0</strong>
+
+                                </div>
+
+                            </div>
+
+                            <div class="acoes-setores">
+
+                                <button type="button" class="botao-secundario" id="cancelarSetor">
+                                    Cancelar
+                                </button>
+
+                                <button type="submit" class="botao-primario" id="salvarSetor">
+                                    <i class="bi bi-floppy"></i>
+                                    Salvar setor
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </section>
+
+                    <!-- CATEGORIAS -->
+
+                    <section id="painelCategoriasSetor" class="painel painel-categorias" hidden>
+
+                        <div class="cabecalho-painel">
+
+                            <h2>Categorias</h2>
+
+                            <button type="button" class="botao-primario" id="novaCategoria">
+                                <i class="bi bi-plus-lg"></i>
+                                Nova categoria
+                            </button>
+
+                        </div>
+
+                        <p class="estado-vazio-setores" id="categoriasVazias" hidden>
+                            Nenhuma categoria cadastrada neste setor.
+                        </p>
+
+                        <div id="tabelaCategorias" class="tabela-setores-scroll" hidden>
+
+                            <table class="tabela-setores">
+
+                                <thead>
+
+                                    <tr>
+                                        <th scope="col">Categoria</th>
+                                        <th scope="col">Subcategorias</th>
+                                        <th scope="col">Produtos</th>
+                                        <th scope="col">Situação</th>
+                                        <th scope="col">Ações</th>
+                                    </tr>
+
+                                </thead>
+
+                                <tbody id="listaCategorias"></tbody>
+
+                            </table>
+
+                        </div>
+
+                        <p class="ajuda-setores">
+                            Selecione uma categoria para consultar suas subcategorias.
+                        </p>
+
+                    </section>
+
+                    <!-- SUBCATEGORIAS -->
+
+                    <section id="painelSubcategorias" class="painel painel-subcategorias" hidden>
+
+                        <div class="cabecalho-painel">
+
+                            <h2 id="tituloSubcategorias">Subcategorias</h2>
+
+                            <button type="button" class="botao-primario" id="novaSubcategoria">
+                                <i class="bi bi-plus-lg"></i>
+                                Nova subcategoria
+                            </button>
+
+                        </div>
+
+                        <p id="subcategoriasVazias" class="estado-vazio-setores" hidden>
+                            Nenhuma subcategoria cadastrada.
+                        </p>
+
+                        <div id="tabelaSubcategorias" class="tabela-setores-scroll" hidden>
+
+                            <table class="tabela-setores">
+
+                                <thead>
+
+                                    <tr>
+                                        <th scope="col">Subcategoria</th>
+                                        <th scope="col">Produtos</th>
+                                        <th scope="col">Situação</th>
+                                        <th scope="col">Ações</th>
+                                    </tr>
+
+                                </thead>
+
+                                <tbody id="listaSubcategorias"></tbody>
+
+                            </table>
+
+                        </div>
+
+                    </section>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- MODAL DE CLASSIFICAÇÕES -->
+
+    <dialog
+        id="modalClassificacao"
+        class="modal-classificacao"
+        aria-labelledby="tituloModalClassificacao"
+    >
+
+        <form id="formClassificacao" novalidate>
+
+            <div class="cabecalho-painel">
+
+                <h2 id="tituloModalClassificacao">
+                    Nova classificação
+                </h2>
+
+                <button
+                    type="button"
+                    id="fecharModalClassificacao"
+                    class="botao-fechar-modal"
+                    aria-label="Fechar"
+                >
+                    <i class="bi bi-x-lg"></i>
+                </button>
+
+            </div>
+
+            <p id="contextoClassificacao" class="contexto-classificacao"></p>
+
+            <p id="erroClassificacao" role="alert" class="mensagem-setores erro" hidden></p>
+
+            <div class="grade-setores">
+
+                <label class="campo-largo-setor">
+
+                    Nome *
+
+                    <input
+                        id="nomeClassificacao"
+                        type="text"
+                        maxlength="60"
+                        required
+                        autocomplete="off"
+                    >
+
+                </label>
+
+                <label class="campo-largo-setor">
+
+                    Situação
+
+                    <select id="situacaoClassificacao">
+                        <option value="ativo">Ativo</option>
+                        <option value="inativo">Inativo</option>
+                    </select>
+
+                </label>
+
+            </div>
+
+            <p class="ajuda-setores">
+                A inativação preserva os registros e vínculos já existentes.
+            </p>
+
+            <div class="acoes-setores">
+
+                <button type="button" class="botao-secundario" id="cancelarClassificacao">
+                    Cancelar
+                </button>
+
+                <button type="submit" class="botao-primario" id="salvarClassificacao">
+                    <i class="bi bi-floppy"></i>
+                    Salvar
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+    <div id="avisoSistema" class="aviso-sistema" role="status" hidden></div>
+
+</body>
+
+</html>

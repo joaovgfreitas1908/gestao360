@@ -4,7 +4,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Gestão360 | Compras e fornecedores</title>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -37,6 +36,11 @@
                 <a href="produtos.html" class="menu-item">
                     <i class="bi bi-box-seam"></i>
                     <span>Produtos</span>
+                </a>
+
+                <a href="setores.html" class="menu-item">
+                    <i class="bi bi-diagram-3"></i>
+                    <span>Setores e categorias</span>
                 </a>
 
                 <a href="compras.html" class="menu-item ativo" aria-current="page">
@@ -156,6 +160,7 @@
             </button>
 
             <form class="busca-global" id="formBusca" role="search">
+
                 <i class="bi bi-search"></i>
 
                 <input
@@ -164,6 +169,7 @@
                     aria-label="Pesquisar fornecedor"
                     placeholder="Buscar fornecedor..."
                 >
+
             </form>
 
             <div class="acoes-topbar">
@@ -181,13 +187,9 @@
                 </a>
 
                 <button class="perfil-usuario" id="botaoPerfil">
-
                     <span class="avatar">JV</span>
-
                     <span>João Victor</span>
-
                     <i class="bi bi-chevron-down"></i>
-
                 </button>
 
             </div>
@@ -223,27 +225,18 @@
                 </button>
 
                 <button type="button" data-aba-compras="pedidos">
-
                     <i class="bi bi-cart-check"></i>
-
                     Pedidos de compra
-
                 </button>
 
                 <button type="button" data-aba-compras="entradas">
-
                     <i class="bi bi-box-arrow-in-down"></i>
-
                     Entradas de mercadorias
-
                 </button>
 
                 <button type="button" data-aba-compras="historico">
-
                     <i class="bi bi-clock-history"></i>
-
                     Histórico de compras
-
                 </button>
 
             </nav>
@@ -259,17 +252,12 @@
                     <button class="resumo-card ativo" data-filtro-rapido="todos" aria-pressed="true">
 
                         <div class="icone-resumo">
-
                             <i class="bi bi-truck"></i>
-
                         </div>
 
                         <div>
-
                             <span>Total de fornecedores</span>
-
                             <strong id="totalFornecedores">0</strong>
-
                         </div>
 
                     </button>
@@ -277,17 +265,12 @@
                     <button class="resumo-card" data-filtro-rapido="ativos" aria-pressed="false">
 
                         <div class="icone-resumo">
-
                             <i class="bi bi-check-circle"></i>
-
                         </div>
 
                         <div>
-
                             <span>Fornecedores ativos</span>
-
                             <strong id="totalAtivos">0</strong>
-
                         </div>
 
                     </button>
@@ -295,17 +278,12 @@
                     <button class="resumo-card" data-filtro-rapido="inativos" aria-pressed="false">
 
                         <div class="icone-resumo neutro">
-
                             <i class="bi bi-slash-circle"></i>
-
                         </div>
 
                         <div>
-
                             <span>Fornecedores inativos</span>
-
                             <strong id="totalInativos">0</strong>
-
                         </div>
 
                     </button>
@@ -313,17 +291,12 @@
                     <div class="resumo-card">
 
                         <div class="icone-resumo">
-
                             <i class="bi bi-box-seam"></i>
-
                         </div>
 
                         <div>
-
                             <span>Produtos vinculados</span>
-
                             <strong id="totalProdutosVinculados">0</strong>
-
                         </div>
 
                     </div>
@@ -339,11 +312,8 @@
                         <h2>Consulta de fornecedores</h2>
 
                         <button type="button" class="botao-primario" id="novoFornecedor">
-
                             <i class="bi bi-plus-lg"></i>
-
                             Novo fornecedor
-
                         </button>
 
                     </div>
@@ -369,9 +339,7 @@
                             <label for="filtroSetor">Setor</label>
 
                             <select id="filtroSetor">
-
                                 <option value="">Todos</option>
-
                             </select>
 
                         </div>
@@ -381,13 +349,9 @@
                             <label for="filtroSituacao">Situação</label>
 
                             <select id="filtroSituacao">
-
                                 <option value="">Todas</option>
-
                                 <option value="ativo">Ativo</option>
-
                                 <option value="inativo">Inativo</option>
-
                             </select>
 
                         </div>
@@ -395,19 +359,13 @@
                         <div class="acoes-filtros-fornecedores">
 
                             <button type="reset" class="botao-secundario">
-
                                 <i class="bi bi-x-circle"></i>
-
                                 Limpar
-
                             </button>
 
                             <button type="submit" class="botao-primario">
-
                                 <i class="bi bi-search"></i>
-
                                 Filtrar
-
                             </button>
 
                         </div>
@@ -423,23 +381,14 @@
                             <thead>
 
                                 <tr>
-
                                     <th scope="col">Código</th>
-
                                     <th scope="col">Fornecedor</th>
-
                                     <th scope="col">CPF / CNPJ</th>
-
                                     <th scope="col">Setor</th>
-
                                     <th scope="col">Telefone</th>
-
                                     <th scope="col">Produtos</th>
-
                                     <th scope="col">Situação</th>
-
                                     <th scope="col">Ações</th>
-
                                 </tr>
 
                             </thead>
@@ -467,9 +416,7 @@
                     <div class="rodape-tabela">
 
                         <span id="resultadoFornecedores" role="status">
-
                             0 fornecedores encontrados
-
                         </span>
 
                         <div class="paginacao">
@@ -477,13 +424,9 @@
                             <label for="porPagina">Por página</label>
 
                             <select id="porPagina">
-
                                 <option value="5">5</option>
-
                                 <option value="10" selected>10</option>
-
                                 <option value="25">25</option>
-
                             </select>
 
                             <button
@@ -492,9 +435,7 @@
                                 class="botao-pagina"
                                 aria-label="Página anterior"
                             >
-
                                 <i class="bi bi-chevron-left"></i>
-
                             </button>
 
                             <span id="numeroPagina">1 de 1</span>
@@ -505,9 +446,7 @@
                                 class="botao-pagina"
                                 aria-label="Próxima página"
                             >
-
                                 <i class="bi bi-chevron-right"></i>
-
                             </button>
 
                         </div>

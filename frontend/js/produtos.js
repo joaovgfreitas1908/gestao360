@@ -1,6 +1,16 @@
 async function iniciarProdutos() {
-    const { listarProdutos, CHAVE_PRODUTOS, normalizarTexto } = await import("./produtos-dados.js");
-    let produtos = listarProdutos();
+    const {
+        listarProdutos,
+        listarClassificacoes,
+        CHAVE_PRODUTOS,
+        normalizarTexto
+    } = await import("./produtos-dados.js");
+
+    const { CHAVE_SETORES } = await import("./setores-dados.js");
+
+    let produtos = [];
+    let classificacoes = [];
+    let mapaClassificacoes = new Map();
 
     const moeda = new Intl.NumberFormat("pt-BR", {
         style: "currency",
@@ -17,8 +27,37 @@ async function iniciarProdutos() {
         maximumFractionDigits: 3
     });
 
+    // Permite utilizar a página atual sem alterar o HTML nesta etapa.
+
+    function garantirFiltroSetor() {
+        const existente = document.getElementById("filtroSetor");
+
+        if (existente) return existente;
+
+        const campo = document.createElement("div");
+        campo.className = "campo-filtro";
+
+        const rotulo = document.createElement("label");
+        rotulo.htmlFor = "filtroSetor";
+        rotulo.textContent = "Setor";
+
+        const select = document.createElement("select");
+        select.id = "filtroSetor";
+
+        campo.append(rotulo, select);
+
+        const campoCategoria = document
+            .getElementById("filtroCategoria")
+            .closest(".campo-filtro");
+
+        campoCategoria.before(campo);
+
+        return select;
+    }
+
     const campos = {
         pesquisa: document.getElementById("buscarProduto"),
+        setor: garantirFiltroSetor(),
         categoria: document.getElementById("filtroCategoria"),
         fornecedor: document.getElementById("filtroFornecedor"),
         situacao: document.getElementById("filtroSituacao"),
@@ -43,30 +82,103 @@ async function iniciarProdutos() {
             : null;
     }
 
-    function preencherSelect(select, chave) {
+    // A chave inclui o caminho completo para distinguir categorias
+    // ou subcategorias com o mesmo nome em setores diferentes.
+
+    function chaveClassificacao(registro) {
+        return JSON.stringify([
+            registro.setor,
+            registro.categoria,
+            registro.subcategoria
+        ].map(normalizarTexto));
+    }
+
+    function classificacaoDoProduto(produto) {
+        return mapaClassificacoes.get(chaveClassificacao(produto));
+    }
+
+    function preencherOpcoes(select, opcoes, textoTodos) {
         const escolhido = select.value;
+
         select.replaceChildren();
 
         const todos = document.createElement("option");
+
         todos.value = "";
-        todos.textContent = chave === "categoria" ? "Todas" : "Todos";
+        todos.textContent = textoTodos;
+
         select.appendChild(todos);
 
-        const valores = [...new Set(produtos.map(produto => produto[chave]))];
-        valores.sort((a, b) => a.localeCompare(b, "pt-BR"));
+        opcoes.sort((a, b) =>
+            a.texto.localeCompare(b.texto, "pt-BR", {
+                sensitivity: "base",
+                numeric: true
+            })
+        );
 
-        valores.forEach(valor => {
+        opcoes.forEach(item => {
             const opcao = document.createElement("option");
-            opcao.value = valor;
-            opcao.textContent = valor;
+
+            opcao.value = item.valor;
+            opcao.textContent = item.texto;
+
             select.appendChild(opcao);
         });
 
-        select.value = valores.includes(escolhido) ? escolhido : "";
+        select.value = opcoes.some(item => item.valor === escolhido)
+            ? escolhido
+            : "";
+    }
+
+    function preencherSetores() {
+        const opcoes = classificacoes
+            .filter(item => item.setorId && !item.categoriaId)
+            .map(item => ({
+                valor: item.setorId,
+                texto: item.setor +
+                    (item.setorAtivo ? "" : " (inativo)")
+            }));
+
+        preencherOpcoes(campos.setor, opcoes, "Todos");
+    }
+
+    function preencherCategorias() {
+        const setorId = campos.setor.value;
+
+        const opcoes = classificacoes
+            .filter(item =>
+                item.categoriaId &&
+                !item.subcategoriaId &&
+                (!setorId || item.setorId === setorId)
+            )
+            .map(item => ({
+                valor: item.categoriaId,
+                texto: item.categoria +
+                    (setorId ? "" : " — " + item.setor) +
+                    (item.ativa ? "" : " (inativa)")
+            }));
+
+        preencherOpcoes(campos.categoria, opcoes, "Todas");
+    }
+
+    function preencherFornecedores() {
+        const valores = [...new Set(
+            produtos.map(produto => produto.fornecedor).filter(Boolean)
+        )];
+
+        preencherOpcoes(
+            campos.fornecedor,
+            valores.map(valor => ({
+                valor,
+                texto: valor
+            })),
+            "Todos"
+        );
     }
 
     function atualizarResumo() {
-        document.getElementById("totalProdutos").textContent = produtos.length;
+        document.getElementById("totalProdutos").textContent =
+            produtos.length;
 
         document.getElementById("totalAtivos").textContent =
             produtos.filter(produto => produto.ativo).length;
@@ -91,27 +203,40 @@ async function iniciarProdutos() {
                 produto.subcategoria
             ].some(valor => normalizarTexto(valor).includes(termo));
 
+            const classificacao = classificacaoDoProduto(produto);
+
+            const correspondeSetor =
+                !campos.setor.value ||
+                classificacao?.setorId === campos.setor.value;
+
             const correspondeCategoria =
-                !campos.categoria.value || produto.categoria === campos.categoria.value;
+                !campos.categoria.value ||
+                classificacao?.categoriaId === campos.categoria.value;
 
             const correspondeFornecedor =
-                !campos.fornecedor.value || produto.fornecedor === campos.fornecedor.value;
+                !campos.fornecedor.value ||
+                produto.fornecedor === campos.fornecedor.value;
 
             const correspondeSituacao =
                 !campos.situacao.value ||
-                (campos.situacao.value === "ativo" ? produto.ativo : !produto.ativo);
+                (campos.situacao.value === "ativo"
+                    ? produto.ativo
+                    : !produto.ativo);
 
             let correspondeEstoque = true;
 
             if (campos.estoque.value === "critico") {
                 correspondeEstoque = estoqueCritico(produto);
+
             } else if (campos.estoque.value === "zerado") {
                 correspondeEstoque = produto.estoque === 0;
+
             } else if (campos.estoque.value === "regular") {
                 correspondeEstoque = produto.estoque > produto.minimo;
             }
 
             return correspondePesquisa &&
+                correspondeSetor &&
                 correspondeCategoria &&
                 correspondeFornecedor &&
                 correspondeSituacao &&
@@ -121,6 +246,7 @@ async function iniciarProdutos() {
 
     function criarTexto(tag, valor, classe) {
         const elemento = document.createElement(tag);
+
         elemento.textContent = valor;
 
         if (classe) {
@@ -132,22 +258,31 @@ async function iniciarProdutos() {
 
     function criarCelula(linha, valor, classe) {
         const celula = criarTexto("td", valor, classe);
+
         linha.appendChild(celula);
+
         return celula;
     }
 
     function criarAcao(acao, descricao, icone, produto) {
         const botao = document.createElement("button");
+
         botao.type = "button";
         botao.className = "acao-produto";
         botao.dataset.acaoProduto = acao;
         botao.dataset.codigo = produto.codigo;
         botao.title = descricao;
-        botao.setAttribute("aria-label", descricao + " " + produto.descricao);
+
+        botao.setAttribute(
+            "aria-label",
+            descricao + " " + produto.descricao
+        );
 
         const simbolo = document.createElement("i");
+
         simbolo.className = "bi " + icone;
         simbolo.setAttribute("aria-hidden", "true");
+
         botao.appendChild(simbolo);
 
         return botao;
@@ -157,25 +292,57 @@ async function iniciarProdutos() {
         const linha = document.createElement("tr");
 
         const codigo = criarCelula(linha, "");
+
         codigo.append(
-            criarTexto("span", produto.codigo, "codigo-produto"),
-            criarTexto("small", produto.ean || "Sem código de barras", "subtexto-produto")
+            criarTexto(
+                "span",
+                produto.codigo,
+                "codigo-produto"
+            ),
+            criarTexto(
+                "small",
+                produto.ean || "Sem código de barras",
+                "subtexto-produto"
+            )
         );
 
         const descricao = criarCelula(linha, "");
-        const linkProduto = criarTexto("a", produto.descricao, "descricao-produto");
-        linkProduto.href = "ficha-produto.html?id=" + encodeURIComponent(produto.codigo);
 
-        descricao.append(linkProduto,
-            criarTexto("small", produto.fornecedor, "subtexto-produto"));
+        const linkProduto = criarTexto(
+            "a",
+            produto.descricao,
+            "descricao-produto"
+        );
+
+        linkProduto.href =
+            "ficha-produto.html?id=" + encodeURIComponent(produto.codigo);
+
+        descricao.append(
+            linkProduto,
+            criarTexto(
+                "small",
+                produto.fornecedor,
+                "subtexto-produto"
+            )
+        );
 
         const categoria = criarCelula(linha, produto.categoria);
 
         categoria.appendChild(criarTexto(
             "small",
-            [produto.setor, produto.subcategoria].filter(Boolean).join(" / "),
+            [produto.setor, produto.subcategoria]
+                .filter(Boolean)
+                .join(" / "),
             "subtexto-produto"
         ));
+
+        if (classificacaoDoProduto(produto)?.ativa === false) {
+            categoria.appendChild(criarTexto(
+                "small",
+                "Classificação inativa",
+                "subtexto-produto"
+            ));
+        }
 
         const estoque = criarCelula(
             linha,
@@ -185,12 +352,25 @@ async function iniciarProdutos() {
 
         if (estoqueCritico(produto)) {
             estoque.appendChild(
-                criarTexto("small", "Ponto de pedido atingido", "subtexto-produto")
+                criarTexto(
+                    "small",
+                    "Ponto de pedido atingido",
+                    "subtexto-produto"
+                )
             );
         }
 
-        criarCelula(linha, moeda.format(produto.custo / 100), "valor-produto");
-        criarCelula(linha, moeda.format(produto.venda / 100), "valor-produto");
+        criarCelula(
+            linha,
+            moeda.format(produto.custo / 100),
+            "valor-produto"
+        );
+
+        criarCelula(
+            linha,
+            moeda.format(produto.venda / 100),
+            "valor-produto"
+        );
 
         const margem = calcularMargem(produto);
 
@@ -206,12 +386,14 @@ async function iniciarProdutos() {
             criarTexto(
                 "span",
                 produto.ativo ? "Ativo" : "Inativo",
-                "situacao-produto " + (produto.ativo ? "ativo" : "inativo")
+                "situacao-produto " +
+                    (produto.ativo ? "ativo" : "inativo")
             )
         );
 
         const acoes = criarCelula(linha, "");
         const grupo = document.createElement("div");
+
         grupo.className = "acoes-linha";
 
         grupo.append(
@@ -226,36 +408,66 @@ async function iniciarProdutos() {
     }
 
     function atualizarFiltroRapido() {
-        const outrosFiltros = normalizarTexto(campos.pesquisa.value) ||
-            campos.categoria.value || campos.fornecedor.value;
+        const outrosFiltros =
+            normalizarTexto(campos.pesquisa.value) ||
+            campos.setor.value ||
+            campos.categoria.value ||
+            campos.fornecedor.value;
 
         let filtroAtivo = "";
 
         if (!outrosFiltros) {
             if (!campos.situacao.value && !campos.estoque.value) {
                 filtroAtivo = "todos";
-            } else if (campos.situacao.value === "ativo" && !campos.estoque.value) {
+
+            } else if (
+                campos.situacao.value === "ativo" &&
+                !campos.estoque.value
+            ) {
                 filtroAtivo = "ativos";
-            } else if (!campos.situacao.value && campos.estoque.value === "critico") {
+
+            } else if (
+                !campos.situacao.value &&
+                campos.estoque.value === "critico"
+            ) {
                 filtroAtivo = "criticos";
-            } else if (campos.situacao.value === "inativo" && !campos.estoque.value) {
+
+            } else if (
+                campos.situacao.value === "inativo" &&
+                !campos.estoque.value
+            ) {
                 filtroAtivo = "inativos";
             }
         }
 
-        document.querySelectorAll("[data-filtro-rapido]").forEach(botao => {
-            const ativo = botao.dataset.filtroRapido === filtroAtivo;
-            botao.classList.toggle("ativo", ativo);
-            botao.setAttribute("aria-pressed", String(ativo));
-        });
+        document.querySelectorAll("[data-filtro-rapido]")
+            .forEach(botao => {
+
+                const ativo =
+                    botao.dataset.filtroRapido === filtroAtivo;
+
+                botao.classList.toggle("ativo", ativo);
+
+                botao.setAttribute(
+                    "aria-pressed",
+                    String(ativo)
+                );
+            });
     }
 
     function atualizarListagem() {
         const filtrados = filtrarProdutos();
         const limite = Number(porPagina.value);
-        const totalPaginas = Math.max(1, Math.ceil(filtrados.length / limite));
 
-        paginaAtual = Math.max(1, Math.min(paginaAtual, totalPaginas));
+        const totalPaginas = Math.max(
+            1,
+            Math.ceil(filtrados.length / limite)
+        );
+
+        paginaAtual = Math.max(
+            1,
+            Math.min(paginaAtual, totalPaginas)
+        );
 
         const inicio = (paginaAtual - 1) * limite;
         const fim = Math.min(inicio + limite, filtrados.length);
@@ -266,17 +478,20 @@ async function iniciarProdutos() {
             listaProdutos.appendChild(criarLinha(produto));
         });
 
-        document.getElementById("estadoVazio").hidden = filtrados.length > 0;
+        document.getElementById("estadoVazio").hidden =
+            filtrados.length > 0;
 
         document.getElementById("resultadoProdutos").textContent =
             filtrados.length
-                ? "Exibindo " + (inicio + 1) + "–" + fim + " de " + filtrados.length + " produtos"
+                ? "Exibindo " + (inicio + 1) + "–" + fim +
+                    " de " + filtrados.length + " produtos"
                 : "0 produtos encontrados";
 
         document.getElementById("numeroPagina").textContent =
             paginaAtual + " de " + totalPaginas;
 
-        document.getElementById("paginaAnterior").disabled = paginaAtual === 1;
+        document.getElementById("paginaAnterior").disabled =
+            paginaAtual === 1;
 
         document.getElementById("proximaPagina").disabled =
             paginaAtual >= totalPaginas;
@@ -286,12 +501,14 @@ async function iniciarProdutos() {
 
     function aplicarFiltros() {
         paginaAtual = 1;
+
         atualizarListagem();
     }
 
     function aplicarPesquisa(valor) {
         campos.pesquisa.value = valor;
         buscaGlobal.value = valor;
+
         aplicarFiltros();
     }
 
@@ -301,18 +518,26 @@ async function iniciarProdutos() {
         });
 
         buscaGlobal.value = "";
+
+        preencherCategorias();
     }
 
-    document.getElementById("formFiltros").addEventListener("submit", evento => {
-        evento.preventDefault();
-        aplicarFiltros();
-    });
+    document.getElementById("formFiltros")
+        .addEventListener("submit", evento => {
 
-    document.getElementById("formFiltros").addEventListener("reset", evento => {
-        evento.preventDefault();
-        limparFiltros();
-        aplicarFiltros();
-    });
+            evento.preventDefault();
+
+            aplicarFiltros();
+        });
+
+    document.getElementById("formFiltros")
+        .addEventListener("reset", evento => {
+
+            evento.preventDefault();
+
+            limparFiltros();
+            aplicarFiltros();
+        });
 
     campos.pesquisa.addEventListener("input", () => {
         aplicarPesquisa(campos.pesquisa.value);
@@ -322,43 +547,67 @@ async function iniciarProdutos() {
         aplicarPesquisa(buscaGlobal.value);
     });
 
-    [campos.categoria, campos.fornecedor, campos.situacao, campos.estoque]
-        .forEach(campo => campo.addEventListener("change", aplicarFiltros));
-
-    document.querySelectorAll("[data-filtro-rapido]").forEach(botao => {
-        botao.addEventListener("click", () => {
-            limparFiltros();
-
-            const filtro = botao.dataset.filtroRapido;
-
-            if (filtro === "ativos") {
-                campos.situacao.value = "ativo";
-            } else if (filtro === "inativos") {
-                campos.situacao.value = "inativo";
-            } else if (filtro === "criticos") {
-                campos.estoque.value = "critico";
-            }
-
-            aplicarFiltros();
-        });
+    campos.setor.addEventListener("change", () => {
+        preencherCategorias();
+        aplicarFiltros();
     });
+
+    [
+        campos.categoria,
+        campos.fornecedor,
+        campos.situacao,
+        campos.estoque
+    ].forEach(campo => {
+        campo.addEventListener("change", aplicarFiltros);
+    });
+
+    document.querySelectorAll("[data-filtro-rapido]")
+        .forEach(botao => {
+
+            botao.addEventListener("click", () => {
+                limparFiltros();
+
+                const filtro = botao.dataset.filtroRapido;
+
+                if (filtro === "ativos") {
+                    campos.situacao.value = "ativo";
+
+                } else if (filtro === "inativos") {
+                    campos.situacao.value = "inativo";
+
+                } else if (filtro === "criticos") {
+                    campos.estoque.value = "critico";
+                }
+
+                aplicarFiltros();
+            });
+        });
 
     porPagina.addEventListener("change", aplicarFiltros);
 
-    document.getElementById("paginaAnterior").addEventListener("click", () => {
-        paginaAtual--;
-        atualizarListagem();
-    });
+    document.getElementById("paginaAnterior")
+        .addEventListener("click", () => {
 
-    document.getElementById("proximaPagina").addEventListener("click", () => {
-        paginaAtual++;
-        atualizarListagem();
-    });
+            paginaAtual--;
 
-    document.getElementById("formBusca").addEventListener("submit", evento => {
-        evento.preventDefault();
-        aplicarPesquisa(buscaGlobal.value);
-    });
+            atualizarListagem();
+        });
+
+    document.getElementById("proximaPagina")
+        .addEventListener("click", () => {
+
+            paginaAtual++;
+
+            atualizarListagem();
+        });
+
+    document.getElementById("formBusca")
+        .addEventListener("submit", evento => {
+
+            evento.preventDefault();
+
+            aplicarPesquisa(buscaGlobal.value);
+        });
 
     function mostrarAviso(mensagem) {
         aviso.textContent = mensagem;
@@ -371,13 +620,19 @@ async function iniciarProdutos() {
         }, 3500);
     }
 
-    document.getElementById("novoProduto").addEventListener("click", () => {
-        window.location.assign("ficha-produto.html");
-    });
+    document.getElementById("novoProduto")
+        .addEventListener("click", () => {
 
-    document.getElementById("botaoEtiquetas").addEventListener("click", () => {
-        mostrarAviso("A impressão de etiquetas está em desenvolvimento.");
-    });
+            window.location.assign("ficha-produto.html");
+        });
+
+    document.getElementById("botaoEtiquetas")
+        .addEventListener("click", () => {
+
+            mostrarAviso(
+                "A impressão de etiquetas está em desenvolvimento."
+            );
+        });
 
     listaProdutos.addEventListener("click", evento => {
         const botao = evento.target.closest("[data-acao-produto]");
@@ -386,7 +641,9 @@ async function iniciarProdutos() {
             return;
         }
 
-        const produto = produtos.find(item => item.codigo === botao.dataset.codigo);
+        const produto = produtos.find(
+            item => item.codigo === botao.dataset.codigo
+        );
 
         if (!produto) {
             return;
@@ -396,8 +653,11 @@ async function iniciarProdutos() {
 
         const rotas = {
             editar: "ficha-produto.html?id=" + id,
+
             duplicar: "ficha-produto.html?duplicar=" + id,
-            historico: "ficha-produto.html?id=" + id + "&aba=historico"
+
+            historico:
+                "ficha-produto.html?id=" + id + "&aba=historico"
         };
 
         const destino = rotas[botao.dataset.acaoProduto];
@@ -405,8 +665,11 @@ async function iniciarProdutos() {
         if (destino) window.location.assign(destino);
     });
 
+    // Menu lateral.
+
     const sidebar = document.getElementById("sidebar");
     const botaoMenu = document.getElementById("botaoMenu");
+
     const telaMobile = window.matchMedia("(max-width: 900px)");
 
     function atualizarMenu() {
@@ -423,6 +686,7 @@ async function iniciarProdutos() {
     botaoMenu.addEventListener("click", () => {
         if (telaMobile.matches) {
             sidebar.classList.toggle("aberta");
+
         } else {
             document.body.classList.toggle("menu-recolhido");
         }
@@ -432,36 +696,55 @@ async function iniciarProdutos() {
 
     telaMobile.addEventListener("change", () => {
         sidebar.classList.remove("aberta");
+
         document.body.classList.remove("menu-recolhido");
+
         atualizarMenu();
     });
 
     document.addEventListener("click", evento => {
-        if (telaMobile.matches &&
+        if (
+            telaMobile.matches &&
             !sidebar.contains(evento.target) &&
-            !botaoMenu.contains(evento.target)) {
+            !botaoMenu.contains(evento.target)
+        ) {
             sidebar.classList.remove("aberta");
+
             atualizarMenu();
         }
 
         const botao = evento.target.closest("[data-modulo]");
 
         if (botao) {
-            mostrarAviso(botao.textContent.trim() + ": módulo em desenvolvimento.");
+            mostrarAviso(
+                botao.textContent.trim() +
+                ": módulo em desenvolvimento."
+            );
         }
     });
 
     document.addEventListener("keydown", evento => {
-        if (evento.key === "Escape" && sidebar.classList.contains("aberta")) {
+        if (
+            evento.key === "Escape" &&
+            sidebar.classList.contains("aberta")
+        ) {
             sidebar.classList.remove("aberta");
+
             atualizarMenu();
+
             botaoMenu.focus();
         }
     });
 
-    document.getElementById("botaoPerfil").addEventListener("click", () => {
-        mostrarAviso("O perfil será disponibilizado junto ao módulo de usuários.");
-    });
+    document.getElementById("botaoPerfil")
+        .addEventListener("click", () => {
+
+            mostrarAviso(
+                "O perfil será disponibilizado junto ao módulo de usuários."
+            );
+        });
+
+    // Contador de notificações.
 
     function atualizarContadorNotificacoes() {
         const ids = [
@@ -482,42 +765,79 @@ async function iniciarProdutos() {
             if (Array.isArray(salvas)) {
                 lidas = salvas;
             }
+
         } catch {
-            console.warn("Não foi possível consultar as notificações.");
+            console.warn(
+                "Não foi possível consultar as notificações."
+            );
         }
 
-        const restantes = ids.filter(id => !lidas.includes(id)).length;
-        const contador = document.getElementById("contadorNotificacoes");
+        const restantes = ids.filter(
+            id => !lidas.includes(id)
+        ).length;
+
+        const contador = document.getElementById(
+            "contadorNotificacoes"
+        );
 
         contador.textContent = restantes;
         contador.hidden = restantes === 0;
     }
 
+    // Sincronização de produtos e classificações.
+
     function recarregarProdutos() {
         try {
+            classificacoes = listarClassificacoes();
+
+            mapaClassificacoes = new Map(
+                classificacoes.map(item => [
+                    chaveClassificacao(item),
+                    item
+                ])
+            );
+
             produtos = listarProdutos();
-            preencherSelect(campos.categoria, "categoria");
-            preencherSelect(campos.fornecedor, "fornecedor");
+
+            preencherSetores();
+            preencherCategorias();
+            preencherFornecedores();
+
             atualizarResumo();
             atualizarListagem();
+
         } catch (erro) {
             mostrarAviso(erro.message);
         }
     }
 
     window.addEventListener("pageshow", evento => {
-        if (evento.persisted) recarregarProdutos();
+        if (evento.persisted) {
+            recarregarProdutos();
+        }
     });
 
     window.addEventListener("storage", evento => {
-        if (evento.key === CHAVE_PRODUTOS || evento.key === null) recarregarProdutos();
+        if (
+            evento.key === CHAVE_PRODUTOS ||
+            evento.key === CHAVE_SETORES ||
+            evento.key === null
+        ) {
+            recarregarProdutos();
+        }
     });
+
+    // Inicialização.
 
     recarregarProdutos();
 
-    const termoInicial = new URLSearchParams(window.location.search).get("busca");
+    const termoInicial = new URLSearchParams(
+        window.location.search
+    ).get("busca");
 
-    if (termoInicial) aplicarPesquisa(termoInicial);
+    if (termoInicial) {
+        aplicarPesquisa(termoInicial);
+    }
 
     atualizarMenu();
     atualizarContadorNotificacoes();
@@ -525,6 +845,9 @@ async function iniciarProdutos() {
 
 iniciarProdutos().catch(erro => {
     const aviso = document.getElementById("avisoSistema");
-    aviso.textContent = "Erro ao carregar produtos: " + erro.message;
+
+    aviso.textContent =
+        "Erro ao carregar produtos: " + erro.message;
+
     aviso.hidden = false;
 });

@@ -38,6 +38,11 @@
                     <span>Produtos</span>
                 </a>
 
+                <a href="setores.html" class="menu-item">
+                    <i class="bi bi-diagram-3"></i>
+                    <span>Setores e categorias</span>
+                </a>
+
                 <a href="compras.html" class="menu-item">
                     <i class="bi bi-cart3"></i>
                     <span>Compras e fornecedores</span>
@@ -155,6 +160,7 @@
             </button>
 
             <form class="busca-global" id="formBusca" role="search">
+
                 <i class="bi bi-search"></i>
 
                 <input
@@ -163,6 +169,7 @@
                     aria-label="Pesquisa"
                     placeholder="Buscar por produto ou código..."
                 >
+
             </form>
 
             <div class="acoes-topbar">
@@ -187,8 +194,11 @@
             <div class="cabecalho-produtos">
 
                 <section class="cabecalho-dashboard">
+
                     <h1>Produtos e precificação</h1>
+
                     <p>Consulte cadastros, preços e disponibilidade de produtos.</p>
+
                 </section>
 
                 <div class="acoes-produtos">
@@ -281,6 +291,16 @@
                             id="buscarProduto"
                             placeholder="Código, descrição ou código de barras"
                         >
+
+                    </div>
+
+                    <div class="campo-filtro">
+
+                        <label for="filtroSetor">Setor</label>
+
+                        <select id="filtroSetor">
+                            <option value="">Todos</option>
+                        </select>
 
                     </div>
 
