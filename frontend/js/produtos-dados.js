@@ -13,46 +13,184 @@ const demonstrativos = [
     { codigo: "000012", ean: "2000000000012", descricao: "Iogurte de morango 170 g", setor: "Laticínios", categoria: "Iogurtes", subcategoria: "Morango", fornecedor: "Fornecedor Laticínios", unidade: "UN", custo: 180, venda: 299, estoque: 0, minimo: 6, ativo: false }
 ];
 
+// SETORES E CATEGORIAS INICIAIS
+
+const setoresIniciais = {
+    "Hortifruti": [
+        "Frutas",
+        "Verduras",
+        "Legumes",
+        "Tubérculos",
+        "Temperos frescos",
+        "Ervas"
+    ],
+
+    "Mercearia": [
+        "Grãos e cereais",
+        "Massas",
+        "Farinhas",
+        "Açúcares",
+        "Cafés",
+        "Chás",
+        "Óleos e azeites",
+        "Molhos e condimentos",
+        "Enlatados e conservas",
+        "Ovos",
+        "Biscoitos",
+        "Matinais"
+    ],
+
+    "Bomboniere": [
+        "Chocolates",
+        "Balas e caramelos",
+        "Chicletes",
+        "Doces",
+        "Pirulitos",
+        "Confeitos"
+    ],
+
+    "Bebidas": [
+        "Águas",
+        "Refrigerantes",
+        "Sucos",
+        "Energéticos",
+        "Isotônicos",
+        "Bebidas alcoólicas"
+    ],
+
+    "Laticínios": [
+        "Leites",
+        "Queijos",
+        "Iogurtes",
+        "Manteigas",
+        "Requeijões",
+        "Frios",
+        "Creme de leite"
+    ],
+
+    "Padaria": [
+        "Pães",
+        "Bolos",
+        "Pães de queijo",
+        "Confeitaria",
+        "Salgados"
+    ],
+
+    "Açougue": [
+        "Carnes bovinas",
+        "Carnes suínas",
+        "Aves",
+        "Cortes especiais",
+        "Embutidos"
+    ],
+
+    "Congelados": [
+        "Pizzas",
+        "Sorvetes",
+        "Empanados",
+        "Massas congeladas",
+        "Vegetais congelados",
+        "Pratos prontos"
+    ],
+
+    "Limpeza": [
+        "Lavanderia",
+        "Detergentes",
+        "Desinfetantes",
+        "Limpeza geral",
+        "Esponjas e panos",
+        "Acessórios de limpeza"
+    ],
+
+    "Higiene e perfumaria": [
+        "Higiene bucal",
+        "Higiene corporal",
+        "Cabelos",
+        "Desodorantes",
+        "Papel higiênico",
+        "Cuidados pessoais"
+    ],
+
+    "Pet shop": [
+        "Rações",
+        "Petiscos",
+        "Higiene animal",
+        "Acessórios"
+    ],
+
+    "Utilidades domésticas": [
+        "Descartáveis",
+        "Utensílios de cozinha",
+        "Embalagens",
+        "Organização",
+        "Papelaria"
+    ],
+
+    "Produção própria": [
+        "Sucos naturais",
+        "Saladas",
+        "Frutas processadas",
+        "Legumes processados",
+        "Refeições prontas"
+    ]
+};
+
+const classificacoesIniciais = Object.entries(setoresIniciais)
+    .flatMap(([setor, categorias]) =>
+        categorias.map(categoria => ({
+            setor,
+            categoria,
+            subcategoria: ""
+        }))
+    );
+
 export const CHAVE_PRODUTOS = "gestao360-produtos-v1";
 
 const CHAVE_CLASSIFICACOES = "gestao360-classificacoes-v1";
 
-export function normalizarTexto(valor) {
+// NORMALIZAÇÃO DE TEXTOS
 
+export function normalizarTexto(valor) {
     return String(valor ?? "")
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .toLowerCase()
         .trim();
-
 }
 
-export function listarProdutos() {
+// LISTAGEM DE PRODUTOS
 
+export function listarProdutos() {
     const salvos = localStorage.getItem(CHAVE_PRODUTOS);
 
     const produtos = salvos === null
-        ? demonstrativos.map(p => ({ ...p, historico: [] }))
+        ? demonstrativos.map(p => ({
+            ...p,
+            historico: []
+        }))
         : JSON.parse(salvos);
 
-    if (!Array.isArray(produtos) ||
-        produtos.some(p => !p || typeof p.codigo !== "string" ||
+    if (
+        !Array.isArray(produtos) ||
+        produtos.some(p =>
+            !p ||
+            typeof p.codigo !== "string" ||
             typeof p.descricao !== "string" ||
-            !Number.isInteger(p.custo) || !Number.isInteger(p.venda))) {
-
-        throw new Error("Não foi possível carregar os produtos armazenados.");
-
+            !Number.isInteger(p.custo) ||
+            !Number.isInteger(p.venda)
+        )
+    ) {
+        throw new Error(
+            "Não foi possível carregar os produtos armazenados."
+        );
     }
 
     return produtos.map(produto => {
-
         if (produto.setor) {
-
             return {
                 ...produto,
                 subcategoria: produto.subcategoria || ""
             };
-
         }
 
         const setor = produto.categoria || "Geral";
@@ -60,7 +198,8 @@ export function listarProdutos() {
         const exemplo = demonstrativos.find(p =>
             p.codigo === produto.codigo &&
             p.setor === setor &&
-            normalizarTexto(p.descricao) === normalizarTexto(produto.descricao)
+            normalizarTexto(p.descricao) ===
+                normalizarTexto(produto.descricao)
         );
 
         return {
@@ -71,46 +210,69 @@ export function listarProdutos() {
         };
 
     }).sort((a, b) =>
-
         a.descricao.localeCompare(b.descricao, "pt-BR", {
             sensitivity: "base",
             numeric: true
         }) || a.codigo.localeCompare(b.codigo)
-
     );
-
 }
 
+// CLASSIFICAÇÃO DOS PRODUTOS
+
 function chaveClassificacao(p) {
-
-    return [p.setor, p.categoria, p.subcategoria]
-        .map(normalizarTexto)
-        .join("|");
-
+    return [
+        p.setor,
+        p.categoria,
+        p.subcategoria
+    ].map(normalizarTexto).join("|");
 }
 
 export function listarClassificacoes() {
-
     const salvas = JSON.parse(
         localStorage.getItem(CHAVE_CLASSIFICACOES) || "[]"
     );
 
     if (!Array.isArray(salvas)) {
-
-        throw new Error("Não foi possível carregar as classificações.");
-
+        throw new Error(
+            "Não foi possível carregar as classificações."
+        );
     }
 
-    const registros = [
+    const existentes = [
         ...demonstrativos,
         ...listarProdutos(),
         ...salvas
     ];
 
+    // Preserva os nomes já utilizados pela empresa.
+    const padrao = classificacoesIniciais.map(item => {
+        const setor = existentes.find(p =>
+            normalizarTexto(p.setor) ===
+                normalizarTexto(item.setor)
+        )?.setor || item.setor;
+
+        const categoria = existentes.find(p =>
+            normalizarTexto(p.setor) ===
+                normalizarTexto(setor) &&
+            normalizarTexto(p.categoria) ===
+                normalizarTexto(item.categoria)
+        )?.categoria || item.categoria;
+
+        return {
+            setor,
+            categoria,
+            subcategoria: ""
+        };
+    });
+
+    const registros = [
+        ...existentes,
+        ...padrao
+    ];
+
     const unicos = new Map();
 
     registros.forEach(p => {
-
         const item = {
             setor: p.setor || "",
             categoria: p.categoria || "",
@@ -120,20 +282,22 @@ export function listarClassificacoes() {
         const chave = chaveClassificacao(item);
 
         if (item.setor && !unicos.has(chave)) {
-
             unicos.set(chave, item);
-
         }
-
     });
 
     return [...unicos.values()];
-
 }
 
-export function adicionarClassificacao(setor, categoria = "", subcategoria = "") {
+// CADASTRO DE SETORES, CATEGORIAS E SUBCATEGORIAS
 
-    const limpar = valor => String(valor).trim().replace(/\s+/g, " ");
+export function adicionarClassificacao(
+    setor,
+    categoria = "",
+    subcategoria = ""
+) {
+    const limpar = valor =>
+        String(valor).trim().replace(/\s+/g, " ");
 
     const item = {
         setor: limpar(setor),
@@ -144,44 +308,43 @@ export function adicionarClassificacao(setor, categoria = "", subcategoria = "")
     if (
         !item.setor ||
         (item.subcategoria && !item.categoria) ||
-        Object.values(item).some(v => v.length > 60 || v === "__novo__")
+        Object.values(item).some(v =>
+            v.length > 60 || v === "__novo__"
+        )
     ) {
-
-        throw new Error("Informe uma classificação válida, com até 60 caracteres.");
-
+        throw new Error(
+            "Informe uma classificação válida, com até 60 caracteres."
+        );
     }
 
     const classificacoes = listarClassificacoes();
 
     const setorExistente = classificacoes.find(p =>
-        normalizarTexto(p.setor) === normalizarTexto(item.setor)
+        normalizarTexto(p.setor) ===
+            normalizarTexto(item.setor)
     );
 
     if (setorExistente) {
-
         item.setor = setorExistente.setor;
-
     }
 
     const categoriaExistente = classificacoes.find(p =>
         p.setor === item.setor &&
-        normalizarTexto(p.categoria) === normalizarTexto(item.categoria)
+        normalizarTexto(p.categoria) ===
+            normalizarTexto(item.categoria)
     );
 
     if (categoriaExistente) {
-
         item.categoria = categoriaExistente.categoria;
-
     }
 
     const existente = classificacoes.find(p =>
-        chaveClassificacao(p) === chaveClassificacao(item)
+        chaveClassificacao(p) ===
+            chaveClassificacao(item)
     );
 
     if (existente) {
-
         return existente;
-
     }
 
     const salvas = JSON.parse(
@@ -194,60 +357,400 @@ export function adicionarClassificacao(setor, categoria = "", subcategoria = "")
     );
 
     return item;
-
 }
 
 export function descreverClassificacao(p) {
-
-    return [p.setor, p.categoria, p.subcategoria]
-        .filter(Boolean)
-        .join(" / ");
-
+    return [
+        p.setor,
+        p.categoria,
+        p.subcategoria
+    ].filter(Boolean).join(" / ");
 }
 
-export function calcularPrecoVenda(custoCentavos, acrescimo) {
+// PRECIFICAÇÃO
 
-    if (!Number.isSafeInteger(custoCentavos) || custoCentavos <= 0) {
-
-        throw new Error("Informe um custo maior que zero.");
-
+export function calcularPrecoVenda(
+    custoCentavos,
+    acrescimo
+) {
+    if (
+        !Number.isSafeInteger(custoCentavos) ||
+        custoCentavos <= 0
+    ) {
+        throw new Error(
+            "Informe um custo maior que zero."
+        );
     }
 
-    if (!Number.isFinite(acrescimo) || acrescimo <= -100) {
-
-        throw new Error("Informe um acréscimo válido, maior que -100%.");
-
+    if (
+        !Number.isFinite(acrescimo) ||
+        acrescimo <= -100
+    ) {
+        throw new Error(
+            "Informe um acréscimo válido, maior que -100%."
+        );
     }
 
     const preco = Math.round(
         custoCentavos * (1 + acrescimo / 100)
     );
 
-    if (!Number.isSafeInteger(preco) || preco <= 0) {
-
-        throw new Error("O preço calculado está fora do intervalo válido.");
-
+    if (
+        !Number.isSafeInteger(preco) ||
+        preco <= 0
+    ) {
+        throw new Error(
+            "O preço calculado está fora do intervalo válido."
+        );
     }
 
     return preco;
-
 }
+
+// VÍNCULOS E HISTÓRICO POR FORNECEDOR
+
+const UNIDADES_VENDA = [
+    "UN",
+    "KG",
+    "CX",
+    "L",
+    "PCT",
+    "DZ"
+];
+
+const UNIDADES_COMPRA = [
+    ...UNIDADES_VENDA,
+    "FD",
+    "SC",
+    "BDJ"
+];
+
+function fatorValido(fator, unidadeVenda) {
+    const escala = ["KG", "L"].includes(unidadeVenda)
+        ? 1000
+        : 1;
+
+    const escalado = fator * escala;
+
+    return Number.isFinite(fator) &&
+        fator > 0 &&
+        Number.isSafeInteger(Math.round(escalado)) &&
+        Math.round(escalado) >= 1 &&
+        Math.abs(
+            escalado - Math.round(escalado)
+        ) < 0.000001;
+}
+
+function dataValida(data) {
+    if (
+        typeof data !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(data)
+    ) return false;
+
+    const valor = new Date(data + "T00:00:00Z");
+
+    return Number.isFinite(valor.getTime()) &&
+        valor.toISOString().slice(0, 10) === data;
+}
+
+function normalizarRegistroPreco(registro) {
+    if (!registro || typeof registro !== "object") {
+        throw new Error(
+            "Registro de preço inválido."
+        );
+    }
+
+    const {
+        id,
+        data,
+        origem,
+        precoCentavos,
+        unidadeCompra,
+        unidadeVenda,
+        fatorConversao,
+        registradoEm
+    } = registro;
+
+    if (
+        typeof id !== "string" ||
+        !id ||
+        !dataValida(data) ||
+        !["cotacao", "compra"].includes(origem) ||
+        !Number.isSafeInteger(precoCentavos) ||
+        precoCentavos <= 0 ||
+        !UNIDADES_COMPRA.includes(unidadeCompra) ||
+        !UNIDADES_VENDA.includes(unidadeVenda) ||
+        !fatorValido(fatorConversao, unidadeVenda) ||
+        typeof registradoEm !== "string" ||
+        !Number.isFinite(Date.parse(registradoEm))
+    ) {
+        throw new Error(
+            "Confira a data, o preço e a conversão do registro."
+        );
+    }
+
+    return {
+        id,
+        data,
+        origem,
+        precoCentavos,
+        unidadeCompra,
+        unidadeVenda,
+        fatorConversao,
+        registradoEm: new Date(registradoEm).toISOString()
+    };
+}
+
+// COTAÇÕES DE FORNECEDORES
+
+export function criarCotacaoFornecedor(dados) {
+    const id =
+        globalThis.crypto?.randomUUID?.() ||
+        Date.now().toString(36) +
+        "-" +
+        Math.random().toString(36).slice(2);
+
+    return normalizarRegistroPreco({
+        id,
+        data: dados.data,
+        origem: "cotacao",
+        precoCentavos: dados.precoCentavos,
+        unidadeCompra:
+            dados.unidadeCompra || dados.unidadeVenda,
+        unidadeVenda: dados.unidadeVenda,
+        fatorConversao: dados.fatorConversao,
+        registradoEm: new Date().toISOString()
+    });
+}
+
+export function precoUnitarioFornecedor(registro) {
+    if (
+        !registro ||
+        !Number.isSafeInteger(registro.precoCentavos) ||
+        registro.precoCentavos <= 0 ||
+        !Number.isFinite(registro.fatorConversao) ||
+        registro.fatorConversao <= 0
+    ) {
+        return null;
+    }
+
+    return registro.precoCentavos /
+        registro.fatorConversao;
+}
+
+export function listarHistoricoPrecosFornecedor(
+    vinculo,
+    origem = null,
+    unidadeVenda = null
+) {
+    return [...(vinculo?.historicoPrecos || [])]
+
+        .filter(registro =>
+            (!origem || registro.origem === origem) &&
+            (!unidadeVenda || registro.unidadeVenda === unidadeVenda)
+        )
+
+        .sort((a, b) =>
+            b.data.localeCompare(a.data) ||
+            b.registradoEm.localeCompare(a.registradoEm) ||
+            b.id.localeCompare(a.id)
+        );
+}
+
+export function variacaoPrecoFornecedor(
+    atual,
+    anterior
+) {
+    if (
+        !atual ||
+        !anterior ||
+        atual.origem !== anterior.origem ||
+        atual.unidadeVenda !== anterior.unidadeVenda
+    ) return null;
+
+    const precoAtual =
+        precoUnitarioFornecedor(atual);
+
+    const precoAnterior =
+        precoUnitarioFornecedor(anterior);
+
+    if (
+        precoAtual === null ||
+        precoAnterior === null ||
+        precoAnterior <= 0
+    ) {
+        return null;
+    }
+
+    return (
+        precoAtual - precoAnterior
+    ) / precoAnterior;
+}
+
+// VALIDAÇÃO DOS FORNECEDORES
+
+export function normalizarVinculosFornecedores(
+    vinculos,
+    unidadeVenda
+) {
+    if (
+        !Array.isArray(vinculos) ||
+        !vinculos.length ||
+        !UNIDADES_VENDA.includes(unidadeVenda)
+    ) {
+        throw new Error(
+            "Vincule pelo menos um fornecedor válido."
+        );
+    }
+
+    const codigos = new Set();
+
+    const normalizados = vinculos.map(vinculo => {
+        if (!vinculo || typeof vinculo !== "object") {
+            throw new Error(
+                "Vínculo de fornecedor inválido."
+            );
+        }
+
+        const fornecedorCodigo =
+            String(vinculo.fornecedorCodigo || "").trim();
+
+        const codigoProduto =
+            String(vinculo.codigoProduto ?? "").trim();
+
+        const unidadeCompra =
+            String(vinculo.unidadeCompra ?? "").trim();
+
+        const fatorConversao =
+            vinculo.fatorConversao;
+
+        if (
+            !/^F\d+$/.test(fornecedorCodigo) ||
+            codigos.has(fornecedorCodigo)
+        ) {
+            throw new Error(
+                "Os fornecedores vinculados precisam ser únicos e válidos."
+            );
+        }
+
+        codigos.add(fornecedorCodigo);
+
+        if (
+            codigoProduto.length > 60 ||
+            (
+                unidadeCompra &&
+                !UNIDADES_COMPRA.includes(unidadeCompra)
+            ) ||
+            !fatorValido(fatorConversao, unidadeVenda)
+        ) {
+            throw new Error(
+                "Confira a unidade e o fator de conversão do fornecedor."
+            );
+        }
+
+        if (!Array.isArray(vinculo.historicoPrecos)) {
+            throw new Error(
+                "Histórico de preços do fornecedor inválido."
+            );
+        }
+
+        const historicoPrecos =
+            vinculo.historicoPrecos.map(
+                normalizarRegistroPreco
+            );
+
+        if (
+            new Set(
+                historicoPrecos.map(r => r.id)
+            ).size !== historicoPrecos.length
+        ) {
+            throw new Error(
+                "Existem registros de preço duplicados."
+            );
+        }
+
+        return {
+            fornecedorCodigo,
+            codigoProduto,
+            unidadeCompra,
+            fatorConversao,
+            preferencial: vinculo.preferencial === true,
+            historicoPrecos
+        };
+    });
+
+    if (
+        normalizados.filter(v => v.preferencial).length !== 1
+    ) {
+        throw new Error(
+            "Defina exatamente um fornecedor preferencial."
+        );
+    }
+
+    return normalizados;
+}
+
+// PROTEÇÃO DOS HISTÓRICOS
+
+function validarHistoricosPreservados(
+    anteriores,
+    atuais
+) {
+    if (!Array.isArray(anteriores)) return;
+
+    for (const anterior of anteriores) {
+        const atual = atuais.find(v =>
+            v.fornecedorCodigo ===
+                anterior.fornecedorCodigo
+        );
+
+        for (
+            const registro of anterior.historicoPrecos || []
+        ) {
+            const preservado =
+                atual?.historicoPrecos.find(
+                    r => r.id === registro.id
+                );
+
+            if (
+                !preservado ||
+                JSON.stringify(preservado) !==
+                    JSON.stringify(
+                        normalizarRegistroPreco(registro)
+                    )
+            ) {
+                throw new Error(
+                    "Não é possível remover ou alterar preços históricos de um fornecedor."
+                );
+            }
+        }
+    }
+}
+
+// BUSCA DE PRODUTOS
 
 export function buscarProduto(codigo) {
-
-    return listarProdutos().find(p => p.codigo === codigo);
-
+    return listarProdutos().find(
+        p => p.codigo === codigo
+    );
 }
 
-export function proximoCodigo(produtos = listarProdutos()) {
+// GERAÇÃO DE CÓDIGO
 
-    return String(Math.max(0, ...produtos.map(p => Number(p.codigo))) + 1)
-        .padStart(6, "0");
-
+export function proximoCodigo(
+    produtos = listarProdutos()
+) {
+    return String(
+        Math.max(
+            0,
+            ...produtos.map(p => Number(p.codigo))
+        ) + 1
+    ).padStart(6, "0");
 }
+
+// SALVAMENTO DO PRODUTO
 
 export function salvarProduto(dados, codigo = null) {
-
     const produtos = listarProdutos();
 
     const anterior = codigo
@@ -255,9 +758,9 @@ export function salvarProduto(dados, codigo = null) {
         : null;
 
     if (codigo && !anterior) {
-
-        throw new Error("O produto não foi encontrado.");
-
+        throw new Error(
+            "O produto não foi encontrado."
+        );
     }
 
     if (
@@ -276,47 +779,134 @@ export function salvarProduto(dados, codigo = null) {
         dados.seguranca < 0 ||
         !Number.isFinite(dados.fatorConversao) ||
         dados.fatorConversao <= 0 ||
-        (!anterior && (!Number.isFinite(dados.estoque) || dados.estoque < 0))
+        (
+            !anterior &&
+            (
+                !Number.isFinite(dados.estoque) ||
+                dados.estoque < 0
+            )
+        )
     ) {
-
-        throw new Error("Confira os campos obrigatórios e os valores informados.");
-
+        throw new Error(
+            "Confira os campos obrigatórios e os valores informados."
+        );
     }
+
+    // Venda abaixo do custo.
+
+    const precoAbaixoCusto =
+        dados.venda < dados.custo;
+
+    const precoAbaixoCustoAutorizado =
+        precoAbaixoCusto &&
+        dados.precoAbaixoCustoAutorizado === true;
+
+    if (
+        precoAbaixoCusto &&
+        !precoAbaixoCustoAutorizado
+    ) {
+        throw new Error(
+            "Confirme que está ciente do prejuízo antes de salvar o produto."
+        );
+    }
+
+    // Vínculos de fornecedores.
+
+    const vinculos = Object.hasOwn(
+        dados,
+        "fornecedoresVinculados"
+    )
+
+        ? normalizarVinculosFornecedores(
+            dados.fornecedoresVinculados,
+            dados.unidade
+        )
+
+        : null;
+
+    if (vinculos) {
+        validarHistoricosPreservados(
+            anterior?.fornecedoresVinculados,
+            vinculos
+        );
+    }
+
+    const principal = vinculos?.find(
+        v => v.preferencial
+    );
+
+    // Validação do código de barras.
 
     const ean = dados.ean.trim();
 
-    if (ean && produtos.some(p =>
-        p.codigo !== codigo &&
-        String(p.ean || "").toUpperCase() === ean.toUpperCase()
-    )) {
-
-        throw new Error("Este código de barras já pertence a outro produto.");
-
+    if (
+        ean &&
+        produtos.some(p =>
+            p.codigo !== codigo &&
+            String(p.ean || "").toUpperCase() ===
+                ean.toUpperCase()
+        )
+    ) {
+        throw new Error(
+            "Este código de barras já pertence a outro produto."
+        );
     }
 
     const produto = {
         ...anterior,
+
         ...dados,
-        codigo: anterior ? anterior.codigo : proximoCodigo(produtos),
+
+        ...(vinculos ? {
+            fornecedoresVinculados: vinculos,
+            unidadeCompra: principal.unidadeCompra,
+            fatorConversao: principal.fatorConversao
+        } : {}),
+
+        codigo: anterior
+            ? anterior.codigo
+            : proximoCodigo(produtos),
+
         ean,
-        estoque: anterior ? anterior.estoque : dados.estoque,
-        historico: [...(anterior?.historico || [])]
+
+        precoAbaixoCustoAutorizado,
+
+        estoque: anterior
+            ? anterior.estoque
+            : dados.estoque,
+
+        historico: [
+            ...(anterior?.historico || [])
+        ]
     };
 
-    const alterouPreco = anterior &&
-        (anterior.custo !== produto.custo || anterior.venda !== produto.venda);
+    // Histórico de alterações.
+
+    const alterouPreco = anterior && (
+        anterior.custo !== produto.custo ||
+        anterior.venda !== produto.venda
+    );
 
     const classificacaoAnterior = anterior
         ? descreverClassificacao(anterior)
         : null;
 
-    const classificacaoAtual = descreverClassificacao(produto);
+    const classificacaoAtual =
+        descreverClassificacao(produto);
 
-    const alterouClassificacao = anterior &&
+    const alterouClassificacao =
+        anterior &&
         classificacaoAnterior !== classificacaoAtual;
 
-    produto.historico.unshift({
+    const alterouFornecedores = Boolean(
+        anterior &&
+        vinculos &&
+        JSON.stringify(
+            anterior.fornecedoresVinculados || []
+        ) !== JSON.stringify(vinculos)
+    );
 
+    produto.historico.unshift({
         data: new Date().toISOString(),
 
         tipo: !anterior
@@ -327,23 +917,43 @@ export function salvarProduto(dados, codigo = null) {
                     ? "Alteração de preço"
                     : alterouClassificacao
                         ? "Alteração de classificação"
-                        : "Edição",
+                        : alterouFornecedores
+                            ? "Alteração de fornecedores"
+                            : "Edição",
 
         classificacaoAnterior,
-        classificacaoAtual,
-        custo: produto.custo,
-        venda: produto.venda,
-        custoAnterior: anterior?.custo ?? null,
-        vendaAnterior: anterior?.venda ?? null
 
+        classificacaoAtual,
+
+        alterouFornecedores,
+
+        custo: produto.custo,
+
+        venda: produto.venda,
+
+        custoAnterior: anterior?.custo ?? null,
+
+        vendaAnterior: anterior?.venda ?? null,
+
+        precoAbaixoCustoAutorizado:
+            produto.precoAbaixoCustoAutorizado,
+
+        prejuizoBrutoUnitario:
+            Math.max(0, produto.custo - produto.venda)
     });
 
     const atualizados = anterior
-        ? produtos.map(p => p.codigo === codigo ? produto : p)
+
+        ? produtos.map(p =>
+            p.codigo === codigo ? produto : p
+        )
+
         : [...produtos, produto];
 
-    localStorage.setItem(CHAVE_PRODUTOS, JSON.stringify(atualizados));
+    localStorage.setItem(
+        CHAVE_PRODUTOS,
+        JSON.stringify(atualizados)
+    );
 
     return produto;
-
 }

@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Gestão360 | Cadastro de fornecedor</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet" href="../css/style.css">
+
+    <link rel="stylesheet" href="../css/ficha-fornecedor.css">
+
+    <script type="module" src="../js/ficha-fornecedor.js"></script>
+
+</head>
+
+<body>
+
+    <!-- Menu lateral -->
+
+    <aside class="sidebar" id="sidebar">
+
+        <a href="../index.html" class="logo">
+
+            <i class="bi bi-hexagon-fill"></i>
+
+            <span>Gestão360</span>
+
+        </a>
+
+        <nav class="menu" aria-label="Menu principal">
+
+            <div class="menu-grupo">
+
+                <h3>Operação</h3>
+
+                <a href="../index.html" class="menu-item">
+
+                    <i class="bi bi-house-door"></i>
+
+                    <span>Visão geral</span>
+
+                </a>
+
+                <a href="produtos.html" class="menu-item">
+
+                    <i class="bi bi-box-seam"></i>
+
+                    <span>Produtos</span>
+
+                </a>
+
+                <a href="compras.html" class="menu-item ativo" aria-current="page">
+
+                    <i class="bi bi-cart3"></i>
+
+                    <span>Compras e fornecedores</span>
+
+                </a>
+
+                <button class="menu-item" data-modulo="vendas">
+
+                    <i class="bi bi-shop"></i>
+
+                    <span>Vendas</span>
+
+                </button>
+
+                <button class="menu-item" data-modulo="estoque">
+
+                    <i class="bi bi-boxes"></i>
+
+                    <span>Estoque</span>
+
+                </button>
+
+                <button class="menu-item" data-modulo="producao">
+
+                    <i class="bi bi-clipboard-check"></i>
+
+                    <span>Produção e fichas técnicas</span>
+
+                </button>
+
+                <button class="menu-item" data-modulo="inventario">
+
+                    <i class="bi bi-clipboard-data"></i>
+
+                    <span>Inventário e perdas</span>
+
+                </button>
+
+            </div>
+
+            <div class="menu-grupo">
+
+                <h3>Gestão</h3>
+
+                <button class="menu-item" data-modulo="financeiro">
+
+                    <i class="bi bi-currency-dollar"></i>
+
+                    <span>Financeiro</span>
+
+                </button>
+
+                <button class="menu-item" data-modulo="fiscal">
+
+                    <i class="bi bi-receipt"></i>
+
+                    <span>Fiscal e tributário</span>
+
+                </button>
+
+                <button class="menu-item" data-modulo="clientes">
+
+                    <i class="bi bi-people"></i>
+
+                    <span>Clientes</span>
+
+                </button>
+
+                <button class="menu-item" data-modulo="relatorios">
+
+                    <i class="bi bi-bar-chart"></i>
+
+                    <span>Relatórios e indicadores</span>
+
+                </button>
+
+                <button class="menu-item" data-modulo="sazonal">
+
+                    <i class="bi bi-calendar3"></i>
+
+                    <span>Análise sazonal</span>
+
+                </button>
+
+                <button class="menu-item" data-modulo="inteligencia">
+
+                    <i class="bi bi-graph-up-arrow"></i>
+
+                    <span>Inteligência de negócios</span>
+
+                </button>
+
+            </div>
+
+            <div class="menu-grupo">
+
+                <h3>Administração</h3>
+
+                <button class="menu-item" data-modulo="empresas">
+
+                    <i class="bi bi-buildings"></i>
+
+                    <span>Empresas e filiais</span>
+
+                </button>
+
+                <button class="menu-item" data-modulo="usuarios">
+
+                    <i class="bi bi-person-gear"></i>
+
+                    <span>Usuários e acessos</span>
+
+                </button>
+
+                <button class="menu-item" data-modulo="importacao">
+
+                    <i class="bi bi-arrow-left-right"></i>
+
+                    <span>Importação e migração</span>
+
+                </button>
+
+                <button class="menu-item" data-modulo="seguranca">
+
+                    <i class="bi bi-database-lock"></i>
+
+                    <span>Segurança e backups</span>
+
+                </button>
+
+                <button class="menu-item" data-modulo="configuracoes">
+
+                    <i class="bi bi-gear"></i>
+
+                    <span>Configurações</span>
+
+                </button>
+
+                <button class="menu-item" data-modulo="suporte">
+
+                    <i class="bi bi-headset"></i>
+
+                    <span>Central de suporte</span>
+
+                </button>
+
+            </div>
+
+        </nav>
+
+        <button class="empresa-atual" data-modulo="empresas">
+
+            <i class="bi bi-shop-window"></i>
+
+            <span>Mercado Exemplo</span>
+
+        </button>
+
+    </aside>
+
+    <!-- Área principal -->
+
+    <div class="area-principal">
+
+        <header class="topbar">
+
+            <button class="botao-menu" id="botaoMenu" aria-label="Alternar menu lateral">
+
+                <i class="bi bi-list"></i>
+
+            </button>
+
+            <form class="busca-global" action="compras.html" role="search">
+
+                <i class="bi bi-search"></i>
+
+                <input
+                    type="search"
+                    name="busca"
+                    placeholder="Buscar fornecedor na listagem..."
+                    aria-label="Buscar fornecedor"
+                >
+
+            </form>
+
+            <div class="acoes-topbar">
+
+                <a href="../index.html" class="botao-notificacoes" aria-label="Consultar notificações">
+
+                    <i class="bi bi-bell"></i>
+
+                    <span
+                        id="contadorNotificacoes"
+                        class="contador-notificacoes"
+                        hidden
+                    ></span>
+
+                </a>
+
+                <button class="perfil-usuario" id="botaoPerfil">
+
+                    <span class="avatar">JV</span>
+
+                    <span>João Victor</span>
+
+                    <i class="bi bi-chevron-down"></i>
+
+                </button>
+
+            </div>
+
+        </header>
+
+        <!-- Cadastro de fornecedor -->
+
+        <main class="dashboard pagina-ficha-fornecedor">
+
+            <div class="cabecalho-cadastro">
+
+                <div class="cabecalho-dashboard">
+
+                    <a class="voltar-fornecedores" href="compras.html">
+
+                        <i class="bi bi-arrow-left"></i>
+
+                        Fornecedores
+
+                    </a>
+
+                    <h1 id="tituloFornecedor">
+
+                        Novo fornecedor
+
+                    </h1>
+
+                    <p id="subtituloFornecedor">
+
+                        Cadastro de fornecedores · Armazenamento demonstrativo local
+
+                    </p>
+
+                </div>
+
+                <div class="acoes-cadastro">
+
+                    <button
+                        type="button"
+                        class="botao-secundario"
+                        id="novoFornecedor"
+                        hidden
+                    >
+
+                        <i class="bi bi-plus-lg"></i>
+
+                        Novo fornecedor
+
+                    </button>
+
+                    <button
+                        type="submit"
+                        form="formFornecedor"
+                        class="botao-primario"
+                        id="salvarFornecedor"
+                    >
+
+                        <i class="bi bi-check-lg"></i>
+
+                        Salvar fornecedor
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- Mensagem de erro -->
+
+            <p
+                id="erroFornecedor"
+                class="mensagem-cadastro erro"
+                role="alert"
+                hidden
+            ></p>
+
+            <form id="formFornecedor" novalidate>
+
+                <!-- Indicadores do fornecedor -->
+
+                <section class="resumo-cadastro" aria-label="Indicadores do fornecedor">
+
+                    <div class="painel">
+
+                        <span>Situação</span>
+
+                        <strong id="resumoSituacao">Ativo</strong>
+
+                    </div>
+
+                    <div class="painel">
+
+                        <span>Produtos vinculados</span>
+
+                        <strong id="resumoProdutos">0</strong>
+
+                    </div>
+
+                    <div class="painel">
+
+                        <span>Prazo de entrega</span>
+
+                        <strong id="resumoPrazo">—</strong>
+
+                    </div>
+
+                    <div class="painel">
+
+                        <span>Condição de pagamento</span>
+
+                        <strong id="resumoPagamento">—</strong>
+
+                    </div>
+
+                </section>
+
+                <!-- Painel de cadastro -->
+
+                <section class="painel painel-cadastro">
+
+                    <!-- Abas -->
+
+                    <nav class="abas-cadastro" aria-label="Seções do fornecedor">
+
+                        <button type="button" data-aba="geral" class="ativa">
+
+                            Dados gerais
+
+                        </button>
+
+                        <button type="button" data-aba="contato">
+
+                            Contato e endereço
+
+                        </button>
+
+                        <button type="button" data-aba="condicoes">
+
+                            Condições comerciais
+
+                        </button>
+
+                        <button type="button" data-aba="produtos">
+
+                            Produtos vinculados
+
+                        </button>
+
+                        <button type="button" data-aba="historico">
+
+                            Histórico de compras
+
+                        </button>
+
+                    </nav>
+
+                    <!-- DADOS GERAIS -->
+
+                    <div class="secao-cadastro" data-secao="geral">
+
+                        <h2>Identificação do fornecedor</h2>
+
+                        <div class="grade-cadastro">
+
+                            <label>
+
+                                Código interno
+
+                                <input id="codigo" readonly>
+
+                            </label>
+
+                            <label>
+
+                                Tipo de pessoa
+
+                                <select id="tipoPessoa">
+
+                                    <option value="">Não informado</option>
+
+                                    <option value="PF">Pessoa física</option>
+
+                                    <option value="PJ">Pessoa jurídica</option>
+
+                                </select>
+
+                            </label>
+
+                            <label>
+
+                                <span id="rotuloDocumento">CPF / CNPJ</span>
+
+                                <input
+                                    id="documento"
+                                    type="text"
+                                    maxlength="18"
+                                    autocomplete="off"
+                                    spellcheck="false"
+                                >
+
+                            </label>
+
+                            <label>
+
+                                Situação
+
+                                <select id="situacao">
+
+                                    <option value="ativo">Ativo</option>
+
+                                    <option value="inativo">Inativo</option>
+
+                                </select>
+
+                            </label>
+
+                            <label class="campo-duplo">
+
+                                <span id="rotuloRazaoSocial">Razão social / Nome completo</span>
+
+                                <input
+                                    id="razaoSocial"
+                                    maxlength="150"
+                                    autocomplete="off"
+                                >
+
+                            </label>
+
+                            <label class="campo-duplo">
+
+                                Nome fantasia / Nome comercial
+
+                                <input
+                                    id="nomeFantasia"
+                                    maxlength="150"
+                                    autocomplete="off"
+                                >
+
+                            </label>
+
+                            <fieldset class="campo-duplo grupo-setores">
+
+                                <legend>Setores atendidos</legend>
+
+                                <div
+                                    id="listaSetoresFornecedor"
+                                    class="lista-setores-fornecedor"
+                                ></div>
+
+                                <p class="ajuda-cadastro">
+
+                                    Selecione um ou mais setores atendidos pelo fornecedor.
+
+                                </p>
+
+                            </fieldset>
+
+                        </div>
+
+                        <p class="ajuda-cadastro">
+
+                            Informe pelo menos a razão social, o nome completo ou o nome fantasia do fornecedor.
+
+                        </p>
+
+                    </div>
+
+                    <!-- CONTATO E ENDEREÇO -->
+
+                    <div class="secao-cadastro" data-secao="contato" hidden>
+
+                        <h2>Informações de contato</h2>
+
+                        <div class="grade-cadastro">
+
+                            <label class="campo-duplo">
+
+                                Nome do contato / Representante
+
+                                <input
+                                    id="contato"
+                                    maxlength="100"
+                                    autocomplete="off"
+                                >
+
+                            </label>
+
+                            <label>
+
+                                Telefone / WhatsApp
+
+                                <input
+                                    id="telefone"
+                                    type="tel"
+                                    maxlength="15"
+                                    autocomplete="tel"
+                                >
+
+                            </label>
+
+                            <label class="campo-duplo">
+
+                                E-mail
+
+                                <input
+                                    id="email"
+                                    type="email"
+                                    maxlength="150"
+                                    autocomplete="email"
+                                >
+
+                            </label>
+
+                        </div>
+
+                        <h2 class="titulo-secundario-cadastro">
+
+                            Endereço
+
+                        </h2>
+
+                        <div class="grade-cadastro">
+
+                            <label>
+
+                                CEP
+
+                                <input
+                                    id="cep"
+                                    maxlength="9"
+                                    inputmode="numeric"
+                                    autocomplete="postal-code"
+                                >
+
+                            </label>
+
+                            <label class="campo-duplo">
+
+                                Logradouro
+
+                                <input
+                                    id="logradouro"
+                                    maxlength="150"
+                                    autocomplete="address-line1"
+                                >
+
+                            </label>
+
+                            <label>
+
+                                Número
+
+                                <input
+                                    id="numero"
+                                    maxlength="15"
+                                >
+
+                            </label>
+
+                            <label>
+
+                                Complemento
+
+                                <input
+                                    id="complemento"
+                                    maxlength="100"
+                                >
+
+                            </label>
+
+                            <label>
+
+                                Bairro
+
+                                <input
+                                    id="bairro"
+                                    maxlength="80"
+                                >
+
+                            </label>
+
+                            <label>
+
+                                Cidade
+
+                                <input
+                                    id="cidade"
+                                    maxlength="100"
+                                    autocomplete="address-level2"
+                                >
+
+                            </label>
+
+                            <label>
+
+                                UF
+
+                                <select id="uf" autocomplete="address-level1">
+
+                                    <option value="">Selecione</option>
+
+                                    <option value="AC">AC</option>
+                                    <option value="AL">AL</option>
+                                    <option value="AP">AP</option>
+                                    <option value="AM">AM</option>
+                                    <option value="BA">BA</option>
+                                    <option value="CE">CE</option>
+                                    <option value="DF">DF</option>
+                                    <option value="ES">ES</option>
+                                    <option value="GO">GO</option>
+                                    <option value="MA">MA</option>
+                                    <option value="MT">MT</option>
+                                    <option value="MS">MS</option>
+                                    <option value="MG">MG</option>
+                                    <option value="PA">PA</option>
+                                    <option value="PB">PB</option>
+                                    <option value="PR">PR</option>
+                                    <option value="PE">PE</option>
+                                    <option value="PI">PI</option>
+                                    <option value="RJ">RJ</option>
+                                    <option value="RN">RN</option>
+                                    <option value="RS">RS</option>
+                                    <option value="RO">RO</option>
+                                    <option value="RR">RR</option>
+                                    <option value="SC">SC</option>
+                                    <option value="SP">SP</option>
+                                    <option value="SE">SE</option>
+                                    <option value="TO">TO</option>
+
+                                </select>
+
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                    <!-- CONDIÇÕES COMERCIAIS -->
+
+                    <div class="secao-cadastro" data-secao="condicoes" hidden>
+
+                        <h2>Condições comerciais do fornecedor</h2>
+
+                        <div class="grade-cadastro">
+
+                            <label>
+
+                                Prazo de entrega (dias)
+
+                                <input
+                                    id="prazoEntregaDias"
+                                    type="number"
+                                    min="0"
+                                    step="1"
+                                    placeholder="Ex.: 2"
+                                >
+
+                            </label>
+
+                            <label class="campo-duplo">
+
+                                Condição de pagamento
+
+                                <input
+                                    id="condicaoPagamento"
+                                    maxlength="150"
+                                    placeholder="Ex.: Boleto 7/14/21 dias"
+                                >
+
+                            </label>
+
+                            <label class="campo-duplo">
+
+                                Observações comerciais
+
+                                <textarea
+                                    id="observacoes"
+                                    rows="5"
+                                    maxlength="2000"
+                                    placeholder="Pedido mínimo, dias de entrega, descontos negociados e outras informações..."
+                                ></textarea>
+
+                            </label>
+
+                        </div>
+
+                        <p class="ajuda-cadastro">
+
+                            As condições informadas servem como referência para futuras negociações e pedidos de compra.
+
+                        </p>
+
+                    </div>
+
+                    <!-- PRODUTOS VINCULADOS -->
+
+                    <div class="secao-cadastro" data-secao="produtos" hidden>
+
+                        <div class="cabecalho-produtos-vinculados">
+
+                            <h2>Produtos vinculados ao fornecedor</h2>
+
+                            <a href="produtos.html" class="botao-secundario">
+
+                                <i class="bi bi-box-seam"></i>
+
+                                Consultar produtos
+
+                            </a>
+
+                        </div>
+
+                        <p id="produtosVazios" class="ajuda-cadastro">
+
+                            Nenhum produto vinculado a este fornecedor.
+
+                        </p>
+
+                        <div
+                            id="tabelaProdutosVinculados"
+                            class="tabela-container"
+                            hidden
+                        >
+
+                            <table class="tabela-vinculados">
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th scope="col">Código</th>
+
+                                        <th scope="col">Produto</th>
+
+                                        <th scope="col">Setor</th>
+
+                                        <th scope="col">Unidade</th>
+
+                                        <th scope="col">Custo cadastrado</th>
+
+                                        <th scope="col">Situação</th>
+
+                                        <th scope="col">Ações</th>
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody id="listaProdutosVinculados"></tbody>
+
+                            </table>
+
+                        </div>
+
+                        <p class="ajuda-cadastro">
+
+                            O custo cadastrado representa o custo atual do produto, não necessariamente o último preço praticado por este fornecedor.
+
+                        </p>
+
+                    </div>
+
+                    <!-- HISTÓRICO DE COMPRAS -->
+
+                    <div class="secao-cadastro" data-secao="historico" hidden>
+
+                        <h2>Histórico de compras</h2>
+
+                        <p class="ajuda-cadastro">
+
+                            O histórico de compras será alimentado automaticamente após a integração com os pedidos e as entradas de mercadorias.
+
+                        </p>
+
+                        <div class="estado-vazio-historico">
+
+                            <i class="bi bi-clock-history"></i>
+
+                            <strong>Nenhuma movimentação de compra disponível</strong>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </form>
+
+        </main>
+
+    </div>
+
+    <div
+        class="aviso-sistema"
+        id="avisoSistema"
+        role="status"
+        hidden
+    ></div>
+
+</body>
+
+</html>

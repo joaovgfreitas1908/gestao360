@@ -38,10 +38,10 @@
                     <span>Produtos</span>
                 </a>
 
-                <button class="menu-item" data-modulo="compras">
+                <a href="compras.html" class="menu-item">
                     <i class="bi bi-cart3"></i>
                     <span>Compras e fornecedores</span>
-                </button>
+                </a>
 
                 <button class="menu-item" data-modulo="vendas">
                     <i class="bi bi-shop"></i>
@@ -156,7 +156,13 @@
 
             <form class="busca-global" id="formBusca" role="search">
                 <i class="bi bi-search"></i>
-                <input type="search" id="buscaGlobal" aria-label="Pesquisa" placeholder="Buscar por produto ou código...">
+
+                <input
+                    type="search"
+                    id="buscaGlobal"
+                    aria-label="Pesquisa"
+                    placeholder="Buscar por produto ou código..."
+                >
             </form>
 
             <div class="acoes-topbar">
@@ -267,8 +273,15 @@
                 <form class="filtros-produtos" id="formFiltros">
 
                     <div class="campo-filtro campo-pesquisa">
+
                         <label for="buscarProduto">Pesquisar produto</label>
-                        <input type="search" id="buscarProduto" placeholder="Código, descrição ou código de barras">
+
+                        <input
+                            type="search"
+                            id="buscarProduto"
+                            placeholder="Código, descrição ou código de barras"
+                        >
+
                     </div>
 
                     <div class="campo-filtro">
@@ -359,9 +372,13 @@
                 </div>
 
                 <div id="estadoVazio" class="estado-vazio" hidden>
+
                     <i class="bi bi-search"></i>
+
                     <strong>Nenhum produto encontrado</strong>
+
                     <p>Altere os filtros para realizar uma nova pesquisa.</p>
+
                 </div>
 
                 <div class="rodape-tabela">

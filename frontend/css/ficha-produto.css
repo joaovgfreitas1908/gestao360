@@ -9,6 +9,10 @@
     --texto-salvamento-concluido: #166534;
 }
 
+.pagina-cadastro [hidden] {
+    display: none !important;
+}
+
 .cabecalho-cadastro {
     display: flex;
     align-items: flex-start;
@@ -265,13 +269,366 @@
     color: var(--cor-texto-secundario);
 }
 
+/* =========================================
+   FORNECEDORES VINCULADOS
+========================================= */
+
+#fornecedoresEstruturados {
+    min-width: 0;
+}
+
+/* Barra para vincular fornecedores */
+
+.barra-vincular-fornecedor {
+    display: grid;
+    grid-template-columns: minmax(200px, 1fr) auto auto;
+    align-items: end;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.barra-vincular-fornecedor label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.barra-vincular-fornecedor select {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid var(--borda-campo);
+    border-radius: 8px;
+    background: var(--fundo-campo);
+    color: var(--cor-texto);
+    font: inherit;
+    font-weight: 400;
+}
+
+.barra-vincular-fornecedor select:focus {
+    background: var(--fundo-campo-foco);
+    border-color: var(--cor-primaria);
+    outline: 2px solid var(--cor-primaria);
+    outline-offset: 1px;
+}
+
+.barra-vincular-fornecedor .botao-primario,
+.barra-vincular-fornecedor .botao-secundario,
+.acoes-vinculo-fornecedor .botao-secundario,
+.acao-cotacao-fornecedor .botao-primario {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    margin: 0;
+    white-space: nowrap;
+    text-decoration: none;
+}
+
+#vinculosFornecedorVazios,
+#historicoFornecedorVazio {
+    padding: 20px;
+    border: 1px dashed var(--cor-borda);
+    border-radius: 8px;
+    background: #f8fafc;
+    color: var(--cor-texto-secundario);
+    text-align: center;
+}
+
+/* Tabela comparativa */
+
+.tabela-vinculos-scroll {
+    width: 100%;
+    min-width: 0;
+    margin-top: 16px;
+    overflow-x: auto;
+    border: 1px solid var(--cor-borda);
+    border-radius: 8px;
+    scrollbar-width: thin;
+}
+
+.tabela-vinculos-fornecedores {
+    width: 100%;
+    min-width: 1000px;
+    border-collapse: collapse;
+    font-size: 13px;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+}
+
+.tabela-vinculos-fornecedores th {
+    padding: 12px;
+    background: #f8fafc;
+    color: var(--cor-texto-secundario);
+    font-weight: 600;
+    border-bottom: 1px solid var(--cor-borda);
+    vertical-align: middle;
+}
+
+.tabela-vinculos-fornecedores td {
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--cor-borda);
+    color: var(--cor-texto);
+    vertical-align: middle;
+}
+
+.tabela-vinculos-fornecedores tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.tabela-vinculos-fornecedores tbody tr:hover {
+    background: #f8fafc;
+}
+
+.tabela-vinculos-fornecedores tr.vinculo-selecionado {
+    background: var(--cor-verde-claro);
+}
+
+#tabelaFornecedoresVinculados th:nth-child(5),
+#tabelaFornecedoresVinculados td:nth-child(5),
+#tabelaFornecedoresVinculados th:nth-child(6),
+#tabelaFornecedoresVinculados td:nth-child(6),
+#tabelaFornecedoresVinculados th:nth-child(7),
+#tabelaFornecedoresVinculados td:nth-child(7) {
+    text-align: right;
+}
+
+.tabela-vinculos-fornecedores .fornecedor-link {
+    color: var(--cor-primaria);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.tabela-vinculos-fornecedores .fornecedor-link:hover {
+    text-decoration: underline;
+}
+
+/* Identificação do fornecedor preferencial */
+
+.selo-preferencial {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: var(--cor-verde-claro);
+    color: var(--cor-primaria);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Destaque do menor valor cotado */
+
+.menor-cotacao {
+    display: inline-block;
+    padding: 5px 8px;
+    border-radius: 5px;
+    background: var(--cor-verde-claro);
+    color: #166534;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Variação de preços */
+
+.variacao-preco {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.variacao-preco.aumento {
+    color: var(--cor-critico);
+}
+
+.variacao-preco.reducao {
+    color: var(--cor-primaria);
+}
+
+.variacao-preco.estavel {
+    color: var(--cor-texto-secundario);
+}
+
+/* Ações dos fornecedores vinculados */
+
+.acoes-tabela-vinculo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.botao-acao-vinculo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--cor-texto-secundario);
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.botao-acao-vinculo:hover {
+    background: var(--cor-verde-claro);
+    color: var(--cor-primaria);
+}
+
+.botao-acao-vinculo.remover:hover {
+    background: #fef2f2;
+    color: var(--cor-critico);
+}
+
+/* =========================================
+   DETALHES DO FORNECEDOR VINCULADO
+========================================= */
+
+.painel-vinculo-fornecedor {
+    min-width: 0;
+    margin-top: 24px;
+    padding: 20px;
+    border: 1px solid var(--cor-borda);
+    border-radius: 10px;
+    background: var(--cor-branco);
+}
+
+.painel-vinculo-fornecedor h3 {
+    margin-bottom: 20px;
+    color: var(--cor-texto);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.acoes-vinculo-fornecedor {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+/* =========================================
+   HISTÓRICO DE PREÇOS POR FORNECEDOR
+========================================= */
+
+.historico-fornecedor {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--cor-borda);
+}
+
+.historico-fornecedor .grade-cadastro {
+    grid-template-columns:
+        minmax(130px, 1fr)
+        minmax(180px, 1fr)
+        minmax(150px, 1fr)
+        auto;
+    align-items: end;
+}
+
+.resumo-cotacao-fornecedor {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    min-height: 70px;
+    padding: 12px;
+    background: var(--cor-verde-claro);
+    border: 1px solid #a7d8b6;
+    border-radius: 8px;
+}
+
+.resumo-cotacao-fornecedor span {
+    color: #166534;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.resumo-cotacao-fornecedor strong {
+    color: var(--cor-primaria);
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.acao-cotacao-fornecedor {
+    display: flex;
+    align-items: flex-end;
+}
+
+#tabelaHistoricoFornecedor .tabela-vinculos-fornecedores {
+    min-width: 850px;
+}
+
+#tabelaHistoricoFornecedor th:nth-child(5),
+#tabelaHistoricoFornecedor td:nth-child(5),
+#tabelaHistoricoFornecedor th:nth-child(6),
+#tabelaHistoricoFornecedor td:nth-child(6),
+#tabelaHistoricoFornecedor th:nth-child(7),
+#tabelaHistoricoFornecedor td:nth-child(7) {
+    text-align: right;
+}
+
+/* Origem do registro */
+
+.origem-preco {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.origem-preco.cotacao {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.origem-preco.compra {
+    background: var(--cor-verde-claro);
+    color: var(--cor-primaria);
+}
+
+/* =========================================
+   RESPONSIVIDADE
+========================================= */
+
 @media (max-width: 1100px) {
+
     .grade-cadastro {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
+    .barra-vincular-fornecedor {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .barra-vincular-fornecedor label {
+        grid-column: span 2;
+    }
+
+    .historico-fornecedor .grade-cadastro {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
 }
 
 @media (max-width: 600px) {
+
     .grade-cadastro {
         grid-template-columns: 1fr;
     }
@@ -301,4 +658,30 @@
         width: 100%;
         justify-content: center;
     }
+
+    .barra-vincular-fornecedor {
+        grid-template-columns: 1fr;
+    }
+
+    .barra-vincular-fornecedor label {
+        grid-column: span 1;
+    }
+
+    .barra-vincular-fornecedor .botao-primario,
+    .barra-vincular-fornecedor .botao-secundario {
+        width: 100%;
+    }
+
+    .painel-vinculo-fornecedor {
+        padding: 15px;
+    }
+
+    .historico-fornecedor .grade-cadastro {
+        grid-template-columns: 1fr;
+    }
+
+    .acao-cotacao-fornecedor .botao-primario {
+        width: 100%;
+    }
+
 }

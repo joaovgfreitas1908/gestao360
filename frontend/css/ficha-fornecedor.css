@@ -1,0 +1,603 @@
+/* =========================================
+   FICHA DE FORNECEDOR - GESTÃO360
+========================================= */
+
+.pagina-ficha-fornecedor {
+    min-width: 0;
+}
+
+.pagina-ficha-fornecedor [hidden] {
+    display: none !important;
+}
+
+/* CABEÇALHO DO CADASTRO */
+
+.pagina-ficha-fornecedor .cabecalho-cadastro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.voltar-fornecedores {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    color: var(--cor-primaria);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.voltar-fornecedores:hover {
+    color: var(--cor-primaria-hover);
+    text-decoration: underline;
+}
+
+.pagina-ficha-fornecedor .acoes-cadastro {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* BOTÕES */
+
+.pagina-ficha-fornecedor .botao-primario,
+.pagina-ficha-fornecedor .botao-secundario {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 10px 16px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.pagina-ficha-fornecedor .botao-primario {
+    background-color: var(--cor-primaria);
+    border-color: var(--cor-primaria);
+    color: var(--cor-branco);
+}
+
+.pagina-ficha-fornecedor .botao-primario:hover {
+    background-color: var(--cor-primaria-hover);
+}
+
+.pagina-ficha-fornecedor .botao-secundario {
+    background-color: var(--cor-branco);
+    border-color: var(--cor-borda);
+    color: var(--cor-texto);
+}
+
+.pagina-ficha-fornecedor .botao-secundario:hover {
+    background-color: var(--cor-fundo);
+    border-color: var(--cor-primaria);
+}
+
+.pagina-ficha-fornecedor #salvarFornecedor[data-estado="salvo"] {
+    background-color: var(--cor-verde-claro);
+    border-color: var(--cor-verde-claro);
+    color: var(--cor-primaria);
+    opacity: 1;
+    cursor: default;
+}
+
+.pagina-ficha-fornecedor #salvarFornecedor:disabled:not([data-estado="salvo"]) {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* INDICADORES DO FORNECEDOR */
+
+.pagina-ficha-fornecedor .resumo-cadastro {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.pagina-ficha-fornecedor .resumo-cadastro .painel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 100px;
+    padding: 20px;
+}
+
+.pagina-ficha-fornecedor .resumo-cadastro span {
+    color: var(--cor-texto-secundario);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.pagina-ficha-fornecedor .resumo-cadastro strong {
+    color: var(--cor-texto);
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.pagina-ficha-fornecedor #resumoSituacao.ativo {
+    color: var(--cor-primaria);
+}
+
+.pagina-ficha-fornecedor #resumoSituacao.inativo {
+    color: var(--cor-texto-secundario);
+}
+
+.pagina-ficha-fornecedor #resumoPagamento {
+    font-size: 17px;
+}
+
+/* PAINEL PRINCIPAL */
+
+.pagina-ficha-fornecedor .painel-cadastro {
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+/* ABAS DE NAVEGAÇÃO */
+
+.pagina-ficha-fornecedor .abas-cadastro {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--cor-borda);
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.pagina-ficha-fornecedor .abas-cadastro button {
+    position: relative;
+    flex-shrink: 0;
+    min-height: 55px;
+    padding: 16px 18px;
+    background-color: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: var(--cor-texto-secundario);
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.pagina-ficha-fornecedor .abas-cadastro button:hover {
+    color: var(--cor-primaria);
+    background-color: var(--cor-fundo);
+}
+
+.pagina-ficha-fornecedor .abas-cadastro button.ativa {
+    color: var(--cor-primaria);
+    border-bottom-color: var(--cor-primaria);
+    font-weight: 600;
+}
+
+/* SEÇÕES DO FORMULÁRIO */
+
+.pagina-ficha-fornecedor .secao-cadastro {
+    padding: 24px;
+}
+
+.pagina-ficha-fornecedor .secao-cadastro h2 {
+    margin: 0 0 24px;
+    color: var(--cor-texto);
+    font-size: 19px;
+    font-weight: 600;
+}
+
+.pagina-ficha-fornecedor .secao-cadastro h2.titulo-secundario-cadastro {
+    margin-top: 30px;
+    padding-top: 24px;
+    border-top: 1px solid var(--cor-borda);
+}
+
+/* GRADE DOS CAMPOS */
+
+.pagina-ficha-fornecedor .grade-cadastro {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+    gap: 20px;
+}
+
+.pagina-ficha-fornecedor .campo-duplo {
+    grid-column: span 2;
+}
+
+.pagina-ficha-fornecedor .grade-cadastro > label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    color: var(--cor-texto);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* INPUTS E SELECTS */
+
+.pagina-ficha-fornecedor .grade-cadastro input:not([type="checkbox"]),
+.pagina-ficha-fornecedor .grade-cadastro select,
+.pagina-ficha-fornecedor .grade-cadastro textarea {
+    width: 100%;
+    min-height: 43px;
+    padding: 11px 12px;
+    border: 1px solid var(--cor-borda);
+    border-radius: 8px;
+    background-color: #f8fafc;
+    color: var(--cor-texto);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 400;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.pagina-ficha-fornecedor .grade-cadastro input:focus,
+.pagina-ficha-fornecedor .grade-cadastro select:focus,
+.pagina-ficha-fornecedor .grade-cadastro textarea:focus {
+    border-color: var(--cor-primaria);
+    box-shadow: 0 0 0 3px rgba(0, 140, 83, 0.10);
+}
+
+.pagina-ficha-fornecedor .grade-cadastro input[readonly] {
+    background-color: #e9edf2;
+    color: var(--cor-texto-secundario);
+    cursor: default;
+}
+
+.pagina-ficha-fornecedor .grade-cadastro input::placeholder,
+.pagina-ficha-fornecedor .grade-cadastro textarea::placeholder {
+    color: #94a3b8;
+}
+
+.pagina-ficha-fornecedor .grade-cadastro textarea {
+    min-height: 125px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.pagina-ficha-fornecedor .grade-cadastro .campo-invalido,
+.pagina-ficha-fornecedor .grade-cadastro [aria-invalid="true"] {
+    border-color: var(--cor-critico);
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.08);
+}
+
+/* SETORES ATENDIDOS */
+
+.pagina-ficha-fornecedor .grupo-setores {
+    min-width: 0;
+    margin: 0;
+    padding: 16px;
+    border: 1px solid var(--cor-borda);
+    border-radius: 8px;
+}
+
+.pagina-ficha-fornecedor .grupo-setores legend {
+    padding: 0 5px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.lista-setores-fornecedor {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.lista-setores-fornecedor label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--cor-texto);
+    font-size: 13px;
+    font-weight: 400;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+.lista-setores-fornecedor input[type="checkbox"] {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--cor-primaria);
+    cursor: pointer;
+}
+
+/* TEXTOS INFORMATIVOS */
+
+.pagina-ficha-fornecedor .ajuda-cadastro {
+    margin-top: 16px;
+    color: var(--cor-texto-secundario);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.6;
+}
+
+/* MENSAGENS DE ERRO */
+
+.pagina-ficha-fornecedor .mensagem-cadastro {
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.pagina-ficha-fornecedor .mensagem-cadastro.erro {
+    background-color: #fef2f2;
+    border-color: #fecaca;
+    color: var(--cor-critico);
+}
+
+/* PRODUTOS VINCULADOS */
+
+.cabecalho-produtos-vinculados {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.cabecalho-produtos-vinculados h2 {
+    margin-bottom: 0 !important;
+}
+
+/* TABELA DE PRODUTOS */
+
+.pagina-ficha-fornecedor .tabela-container {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--cor-borda);
+    border-radius: 8px;
+}
+
+.tabela-vinculados {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+    font-size: 14px;
+    text-align: left;
+}
+
+.tabela-vinculados thead {
+    background-color: #f8fafc;
+}
+
+.tabela-vinculados th {
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--cor-borda);
+    color: var(--cor-texto);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.tabela-vinculados td {
+    padding: 14px 12px;
+    border-bottom: 1px solid var(--cor-borda);
+    vertical-align: middle;
+}
+
+.tabela-vinculados tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.tabela-vinculados tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+.tabela-vinculados th:nth-child(5),
+.tabela-vinculados td:nth-child(5) {
+    text-align: right;
+}
+
+.pagina-ficha-fornecedor .link-produto {
+    color: var(--cor-primaria);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.pagina-ficha-fornecedor .link-produto:hover {
+    text-decoration: underline;
+}
+
+/* SITUAÇÃO DOS PRODUTOS */
+
+.pagina-ficha-fornecedor .situacao-produto {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.pagina-ficha-fornecedor .situacao-produto.ativo {
+    background-color: var(--cor-verde-claro);
+    color: var(--cor-primaria);
+}
+
+.pagina-ficha-fornecedor .situacao-produto.inativo {
+    background-color: var(--cor-fundo);
+    color: var(--cor-texto-secundario);
+}
+
+/* BOTÕES DA TABELA */
+
+.pagina-ficha-fornecedor .botao-acao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background-color: transparent;
+    color: var(--cor-texto);
+    font-size: 17px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.pagina-ficha-fornecedor .botao-acao:hover {
+    background-color: var(--cor-verde-claro);
+    color: var(--cor-primaria);
+}
+
+/* HISTÓRICO DE COMPRAS */
+
+.estado-vazio-historico {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 24px;
+    padding: 40px 20px;
+    border: 1px dashed var(--cor-borda);
+    border-radius: 10px;
+    background-color: #f8fafc;
+    color: var(--cor-texto-secundario);
+    text-align: center;
+}
+
+.estado-vazio-historico i {
+    font-size: 34px;
+    color: #94a3b8;
+}
+
+.estado-vazio-historico strong {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* ACESSIBILIDADE */
+
+.pagina-ficha-fornecedor button:focus-visible,
+.pagina-ficha-fornecedor a:focus-visible {
+    outline: 2px solid var(--cor-primaria);
+    outline-offset: 3px;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 1200px) {
+
+    .pagina-ficha-fornecedor .resumo-cadastro {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pagina-ficha-fornecedor .grade-cadastro {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    .pagina-ficha-fornecedor .cabecalho-cadastro {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .pagina-ficha-fornecedor .acoes-cadastro {
+        width: 100%;
+    }
+
+    .pagina-ficha-fornecedor .resumo-cadastro {
+        gap: 12px;
+    }
+
+    .pagina-ficha-fornecedor .resumo-cadastro .painel {
+        padding: 15px;
+        min-height: 85px;
+    }
+
+    .pagina-ficha-fornecedor .resumo-cadastro strong {
+        font-size: 19px;
+    }
+
+    .pagina-ficha-fornecedor .abas-cadastro {
+        padding: 0 8px;
+    }
+
+    .pagina-ficha-fornecedor .abas-cadastro button {
+        min-height: 48px;
+        padding: 12px 14px;
+        font-size: 13px;
+    }
+
+    .pagina-ficha-fornecedor .secao-cadastro {
+        padding: 18px;
+    }
+
+    .pagina-ficha-fornecedor .grade-cadastro {
+        gap: 16px;
+    }
+
+    .cabecalho-produtos-vinculados {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .pagina-ficha-fornecedor .resumo-cadastro,
+    .pagina-ficha-fornecedor .grade-cadastro {
+        grid-template-columns: 1fr;
+    }
+
+    .pagina-ficha-fornecedor .campo-duplo {
+        grid-column: span 1;
+    }
+
+    .pagina-ficha-fornecedor .acoes-cadastro .botao-primario,
+    .pagina-ficha-fornecedor .acoes-cadastro .botao-secundario {
+        flex: 1;
+    }
+
+    .lista-setores-fornecedor {
+        grid-template-columns: 1fr;
+    }
+
+    .pagina-ficha-fornecedor .secao-cadastro h2 {
+        font-size: 17px;
+    }
+
+}
+
+/* REDUÇÃO DE MOVIMENTO */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .pagina-ficha-fornecedor * {
+        transition: none !important;
+    }
+
+}
