@@ -4,16 +4,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Gestão360 | Cadastro de produto</title>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/ficha-produto.css">
 
+    <script src="../js/tema.js"></script>
     <script type="module" src="../js/ficha-produto.js"></script>
 </head>
 
 <body>
+
+    <!-- MENU LATERAL -->
 
     <aside class="sidebar" id="sidebar">
 
@@ -151,15 +155,22 @@
 
     </aside>
 
+    <!-- ÁREA PRINCIPAL -->
+
     <div class="area-principal">
 
         <header class="topbar">
 
-            <button class="botao-menu" id="botaoMenu" aria-label="Alternar menu lateral">
+            <button
+                class="botao-menu"
+                id="botaoMenu"
+                aria-label="Alternar menu lateral"
+            >
                 <i class="bi bi-list"></i>
             </button>
 
             <form class="busca-global" action="produtos.html" role="search">
+
                 <i class="bi bi-search"></i>
 
                 <input
@@ -168,11 +179,16 @@
                     placeholder="Buscar produto na listagem..."
                     aria-label="Buscar produto"
                 >
+
             </form>
 
             <div class="acoes-topbar">
 
-                <a class="botao-notificacoes" href="../index.html" aria-label="Notificações na visão geral">
+                <a
+                    class="botao-notificacoes"
+                    href="../index.html"
+                    aria-label="Notificações na visão geral"
+                >
                     <i class="bi bi-bell"></i>
 
                     <span
@@ -191,6 +207,8 @@
             </div>
 
         </header>
+
+        <!-- CADASTRO DE PRODUTO -->
 
         <main class="dashboard pagina-cadastro">
 
@@ -213,12 +231,20 @@
 
                 <div class="acoes-cadastro">
 
-                    <button type="button" class="botao-secundario" id="imprimirEtiqueta">
+                    <button
+                        type="button"
+                        class="botao-secundario"
+                        id="imprimirEtiqueta"
+                    >
                         <i class="bi bi-printer"></i>
                         Etiquetas
                     </button>
 
-                    <button type="button" class="botao-secundario" id="novoSemLimpar">
+                    <button
+                        type="button"
+                        class="botao-secundario"
+                        id="novoSemLimpar"
+                    >
                         <i class="bi bi-copy"></i>
                         Novo sem limpar dados
                     </button>
@@ -246,7 +272,12 @@
 
             <form id="formProduto" novalidate>
 
-                <section class="resumo-cadastro" aria-label="Indicadores do produto">
+                <!-- INDICADORES DO PRODUTO -->
+
+                <section
+                    class="resumo-cadastro"
+                    aria-label="Indicadores do produto"
+                >
 
                     <div class="painel">
                         <span>Custo unitário</span>
@@ -270,16 +301,35 @@
 
                 </section>
 
+                <!-- ABAS DO CADASTRO -->
+
                 <section class="painel painel-cadastro">
 
                     <nav class="abas-cadastro" aria-label="Seções do produto">
 
-                        <button type="button" data-aba="geral" class="ativa">Dados gerais</button>
-                        <button type="button" data-aba="precos">Precificação</button>
-                        <button type="button" data-aba="estoque">Estoque</button>
-                        <button type="button" data-aba="fornecedores">Fornecedores</button>
-                        <button type="button" data-aba="fiscal">Fiscal</button>
-                        <button type="button" data-aba="historico">Histórico</button>
+                        <button type="button" data-aba="geral" class="ativa">
+                            Dados gerais
+                        </button>
+
+                        <button type="button" data-aba="precos">
+                            Precificação
+                        </button>
+
+                        <button type="button" data-aba="estoque">
+                            Estoque
+                        </button>
+
+                        <button type="button" data-aba="fornecedores">
+                            Fornecedores
+                        </button>
+
+                        <button type="button" data-aba="fiscal">
+                            Fiscal
+                        </button>
+
+                        <button type="button" data-aba="historico">
+                            Histórico
+                        </button>
 
                     </nav>
 
@@ -293,41 +343,96 @@
 
                             <label>
                                 Código interno
-                                <input id="codigo" readonly>
+
+                                <input
+                                    id="codigo"
+                                    readonly
+                                >
                             </label>
 
                             <label>
-                                Código de barras / PLU
-                                <input id="ean" maxlength="30" autocomplete="off">
+                                Código de barras (EAN) — opcional
+
+                                <input
+                                    id="ean"
+                                    type="text"
+                                    maxlength="30"
+                                    inputmode="numeric"
+                                    autocomplete="off"
+                                    placeholder="Digite ou leia o código de barras"
+                                >
                             </label>
+
+                            <label>
+                                Código de venda (PLU) — opcional
+
+                                <input
+                                    id="codigoVenda"
+                                    type="text"
+                                    maxlength="12"
+                                    pattern="[0-9]{1,12}"
+                                    inputmode="numeric"
+                                    autocomplete="off"
+                                    placeholder="Ex.: 125"
+                                >
+                            </label>
+
+                            <p
+                                class="ajuda-cadastro"
+                                style="grid-column: 1 / -1;"
+                            >
+                                Use o PLU para identificar produtos vendidos sem
+                                código de barras. O código interno é gerado
+                                automaticamente.
+                            </p>
 
                             <label class="campo-duplo">
                                 Descrição *
-                                <input id="descricao" required maxlength="120" autocomplete="off">
+
+                                <input
+                                    id="descricao"
+                                    required
+                                    maxlength="120"
+                                    autocomplete="off"
+                                >
                             </label>
 
                             <label>
                                 Setor *
-                                <select id="setor" required></select>
+
+                                <select
+                                    id="setor"
+                                    required
+                                ></select>
                             </label>
 
                             <label>
                                 Categoria *
-                                <select id="categoria" required></select>
+
+                                <select
+                                    id="categoria"
+                                    required
+                                ></select>
                             </label>
 
                             <label>
                                 Subcategoria
+
                                 <select id="subcategoria"></select>
                             </label>
 
                             <label>
                                 Marca
-                                <input id="marca" maxlength="60">
+
+                                <input
+                                    id="marca"
+                                    maxlength="60"
+                                >
                             </label>
 
                             <label class="campo-duplo">
                                 Descrição comercial *
+
                                 <input
                                     id="descricaoComercial"
                                     required
@@ -340,12 +445,14 @@
                                 Unidade de venda *
 
                                 <select id="unidade" required>
+
                                     <option value="UN">UN — Unidade</option>
                                     <option value="KG">KG — Quilograma</option>
                                     <option value="CX">CX — Caixa</option>
                                     <option value="L">L — Litro</option>
                                     <option value="PCT">PCT — Pacote</option>
                                     <option value="DZ">DZ — Dúzia</option>
+
                                 </select>
                             </label>
 
@@ -372,16 +479,31 @@
 
                             <label>
                                 Custo unitário (R$) *
-                                <input id="custo" type="number" step="0.01" min="0" required>
+
+                                <input
+                                    id="custo"
+                                    type="number"
+                                    step="0.01"
+                                    min="0"
+                                    required
+                                >
                             </label>
 
                             <label>
                                 Preço de venda (R$) *
-                                <input id="venda" type="number" step="0.01" min="0.01" required>
+
+                                <input
+                                    id="venda"
+                                    type="number"
+                                    step="0.01"
+                                    min="0.01"
+                                    required
+                                >
                             </label>
 
                             <label>
                                 Lucro bruto unitário
+
                                 <input id="lucro" readonly>
                             </label>
 
@@ -406,10 +528,11 @@
                         ></p>
 
                         <p class="ajuda-cadastro">
-                            Altere o acréscimo para calcular o preço de venda ou altere o preço para atualizar o acréscimo.
+                            Altere o acréscimo para calcular o preço de venda
+                            ou altere o preço para atualizar o acréscimo.
                         </p>
 
-                        <!-- Alerta de preço abaixo do custo -->
+                        <!-- ALERTA DE PREÇO ABAIXO DO CUSTO -->
 
                         <p
                             id="avisoPreco"
@@ -420,19 +543,25 @@
                             O preço de venda está abaixo do custo.
                         </p>
 
-                        <!-- Confirmação de preço abaixo do custo -->
-
                         <div id="confirmacaoPrecoAbaixoCusto" hidden>
 
                             <label class="campo-checkbox">
-                                <input type="checkbox" id="aceitarPrecoAbaixoCusto">
-                                Estou ciente de que o preço de venda está abaixo do custo e autorizo o cadastro.
+
+                                <input
+                                    type="checkbox"
+                                    id="aceitarPrecoAbaixoCusto"
+                                >
+
+                                Estou ciente de que o preço de venda está
+                                abaixo do custo e autorizo o cadastro.
+
                             </label>
 
                         </div>
 
                         <p class="ajuda-cadastro">
-                            A margem bruta indica o percentual de lucro sobre o preço de venda.
+                            A margem bruta indica o percentual de lucro
+                            sobre o preço de venda.
                         </p>
 
                     </div>
@@ -446,6 +575,7 @@
                         <div class="grade-cadastro">
 
                             <label>
+
                                 <span id="rotuloEstoque">Estoque inicial</span>
 
                                 <input
@@ -482,30 +612,48 @@
                             </label>
 
                             <label class="campo-checkbox">
-                                <input type="checkbox" id="controlaLote">
+
+                                <input
+                                    type="checkbox"
+                                    id="controlaLote"
+                                >
+
                                 Controlar por lote
+
                             </label>
 
                             <label class="campo-checkbox">
-                                <input type="checkbox" id="controlaValidade">
+
+                                <input
+                                    type="checkbox"
+                                    id="controlaValidade"
+                                >
+
                                 Controlar validade
+
                             </label>
 
                         </div>
 
                         <p class="ajuda-cadastro">
-                            Em produtos cadastrados, o saldo não é alterado nesta tela. Entradas, saídas e inventário serão tratados no módulo de estoque.
+                            Em produtos cadastrados, o saldo não é alterado
+                            nesta tela. Entradas, saídas e inventário serão
+                            tratados no módulo de estoque.
                         </p>
 
                     </div>
 
                     <!-- FORNECEDORES -->
 
-                    <div class="secao-cadastro" data-secao="fornecedores" hidden>
+                    <div
+                        class="secao-cadastro"
+                        data-secao="fornecedores"
+                        hidden
+                    >
 
                         <h2>Compra e fornecedores</h2>
 
-                        <!-- Campos legados: mantidos até concluir a migração. -->
+                        <!-- CAMPOS LEGADOS -->
 
                         <div id="fornecedoresLegados">
 
@@ -528,6 +676,7 @@
                                     Unidade de compra padrão
 
                                     <select id="unidadeCompra">
+
                                         <option value="">Igual à unidade de venda</option>
                                         <option value="UN">UN — Unidade</option>
                                         <option value="KG">KG — Quilograma</option>
@@ -538,6 +687,7 @@
                                         <option value="FD">FD — Fardo</option>
                                         <option value="SC">SC — Saco</option>
                                         <option value="BDJ">BDJ — Bandeja</option>
+
                                     </select>
                                 </label>
 
@@ -566,23 +716,31 @@
                             </div>
 
                             <p class="ajuda-cadastro">
-                                Informe quantas unidades de venda correspondem a uma unidade de compra. Exemplo: 1 fardo com 10 unidades tem fator de conversão 10.
+                                Informe quantas unidades de venda correspondem
+                                a uma unidade de compra. Exemplo: 1 fardo com
+                                10 unidades tem fator de conversão 10.
                             </p>
 
                         </div>
 
-                        <!-- Vinculação estruturada por código do fornecedor -->
+                        <!-- FORNECEDORES VINCULADOS -->
 
                         <div id="fornecedoresEstruturados" hidden>
 
                             <div class="barra-vincular-fornecedor">
 
                                 <label for="selecionarFornecedor">
+
                                     Fornecedor cadastrado
 
                                     <select id="selecionarFornecedor">
-                                        <option value="">Selecione um fornecedor</option>
+
+                                        <option value="">
+                                            Selecione um fornecedor
+                                        </option>
+
                                     </select>
+
                                 </label>
 
                                 <button
@@ -608,11 +766,14 @@
                                 hidden
                             ></p>
 
-                            <p id="vinculosFornecedorVazios" class="ajuda-cadastro">
+                            <p
+                                id="vinculosFornecedorVazios"
+                                class="ajuda-cadastro"
+                            >
                                 Nenhum fornecedor vinculado a este produto.
                             </p>
 
-                            <!-- Comparação de fornecedores -->
+                            <!-- COMPARAÇÃO DE FORNECEDORES -->
 
                             <div
                                 id="tabelaFornecedoresVinculados"
@@ -642,10 +803,13 @@
                             </div>
 
                             <p class="ajuda-cadastro">
-                                Os preços são comparados pela unidade de venda do produto, considerando o fator de conversão de cada fornecedor. As cotações não são compras realizadas.
+                                Os preços são comparados pela unidade de venda
+                                do produto, considerando o fator de conversão
+                                de cada fornecedor. As cotações não são compras
+                                realizadas.
                             </p>
 
-                            <!-- Detalhes do vínculo selecionado -->
+                            <!-- DETALHES DO VÍNCULO -->
 
                             <div
                                 id="detalhesFornecedorVinculado"
@@ -672,6 +836,7 @@
                                         Unidade de compra
 
                                         <select id="vinculoUnidadeCompra">
+
                                             <option value="">Igual à unidade de venda</option>
                                             <option value="UN">UN — Unidade</option>
                                             <option value="KG">KG — Quilograma</option>
@@ -682,6 +847,7 @@
                                             <option value="FD">FD — Fardo</option>
                                             <option value="SC">SC — Saco</option>
                                             <option value="BDJ">BDJ — Bandeja</option>
+
                                         </select>
                                     </label>
 
@@ -759,8 +925,15 @@
                                         </label>
 
                                         <div class="resumo-cotacao-fornecedor">
-                                            <span>Preço equivalente por unidade de venda</span>
-                                            <strong id="resumoCotacaoUnitaria">—</strong>
+
+                                            <span>
+                                                Preço equivalente por unidade de venda
+                                            </span>
+
+                                            <strong id="resumoCotacaoUnitaria">
+                                                —
+                                            </strong>
+
                                         </div>
 
                                         <div class="acao-cotacao-fornecedor">
@@ -779,7 +952,9 @@
                                     </div>
 
                                     <p class="ajuda-cadastro">
-                                        A cotação é registrada com a unidade e o fator de conversão usados na data. Salve o produto para gravar as alterações.
+                                        A cotação é registrada com a unidade e
+                                        o fator de conversão usados na data.
+                                        Salve o produto para gravar as alterações.
                                     </p>
 
                                     <p
@@ -823,9 +998,13 @@
 
                     </div>
 
-                    <!-- FISCAL -->
+                    <!-- DADOS FISCAIS -->
 
-                    <div class="secao-cadastro" data-secao="fiscal" hidden>
+                    <div
+                        class="secao-cadastro"
+                        data-secao="fiscal"
+                        hidden
+                    >
 
                         <h2>Dados fiscais do produto</h2>
 
@@ -833,39 +1012,68 @@
 
                             <label>
                                 NCM
-                                <input id="ncm" maxlength="8" inputmode="numeric">
+
+                                <input
+                                    id="ncm"
+                                    maxlength="8"
+                                    inputmode="numeric"
+                                >
                             </label>
 
                             <label>
                                 CEST
-                                <input id="cest" maxlength="7" inputmode="numeric">
+
+                                <input
+                                    id="cest"
+                                    maxlength="7"
+                                    inputmode="numeric"
+                                >
                             </label>
 
                             <label>
                                 CFOP
-                                <input id="cfop" maxlength="4" inputmode="numeric">
+
+                                <input
+                                    id="cfop"
+                                    maxlength="4"
+                                    inputmode="numeric"
+                                >
                             </label>
 
                             <label>
                                 CST / CSOSN
-                                <input id="cst" maxlength="3" inputmode="numeric">
+
+                                <input
+                                    id="cst"
+                                    maxlength="3"
+                                    inputmode="numeric"
+                                >
                             </label>
 
                         </div>
 
                         <p class="ajuda-cadastro">
-                            Campos informativos nesta etapa. A aplicação conforme a operação e o regime tributário e as validações fiscais serão integradas posteriormente.
+                            Campos informativos nesta etapa. A aplicação conforme
+                            a operação e o regime tributário e as validações
+                            fiscais serão integradas posteriormente.
                         </p>
 
                     </div>
 
                     <!-- HISTÓRICO DO PRODUTO -->
 
-                    <div class="secao-cadastro" data-secao="historico" hidden>
+                    <div
+                        class="secao-cadastro"
+                        data-secao="historico"
+                        hidden
+                    >
 
                         <h2>Histórico de cadastro e preços</h2>
 
-                        <p id="historicoVazio" class="ajuda-cadastro">
+                        <p
+                            id="historicoVazio"
+                            class="ajuda-cadastro"
+                        >
                             Nenhum registro de alteração disponível.
                         </p>
 
@@ -890,7 +1098,8 @@
                         </div>
 
                         <p class="ajuda-cadastro">
-                            As movimentações reais de compras, vendas e estoque serão incluídas nos próximos módulos.
+                            As movimentações reais de compras, vendas e estoque
+                            serão incluídas nos próximos módulos.
                         </p>
 
                     </div>
@@ -902,6 +1111,8 @@
         </main>
 
     </div>
+
+    <!-- AVISO DO SISTEMA -->
 
     <div
         class="aviso-sistema"

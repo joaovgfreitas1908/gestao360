@@ -151,15 +151,12 @@ export function listarProdutos() {
         let classificacao;
 
         if (produto.setor) {
-
             classificacao = {
                 setor: produto.setor,
                 categoria: produto.categoria || "",
                 subcategoria: produto.subcategoria || ""
             };
-
         } else {
-
             const setor = produto.categoria || "Geral";
 
             const exemplo = demonstrativos.find(p =>
@@ -178,16 +175,15 @@ export function listarProdutos() {
 
         return {
             ...produto,
+            codigoVenda: String(produto.codigoVenda ?? "").trim(),
             ...resolverClassificacao(classificacao, setores)
         };
 
     }).sort((a, b) =>
-
         a.descricao.localeCompare(b.descricao, "pt-BR", {
             sensitivity: "base",
             numeric: true
         }) || a.codigo.localeCompare(b.codigo)
-
     );
 }
 
@@ -627,7 +623,7 @@ export function buscarProduto(codigo) {
     );
 }
 
-// GERAÇÃO DE CÓDIGO
+// GERAÇÃO DE CÓDIGO INTERNO
 
 export function proximoCodigo(
     produtos = listarProdutos()
@@ -772,20 +768,83 @@ export function salvarProduto(dados, codigo = null) {
         v => v.preferencial
     );
 
-    // VALIDAÇÃO DO CÓDIGO DE BARRAS
+    // IDENTIFICAÇÃO COMERCIAL: EAN E CÓDIGO DE VENDA (PLU)
 
-    const ean = dados.ean.trim();
+    const ean = String(
+        Object.hasOwn(dados, "ean")
+            ? dados.ean ?? ""
+            : anterior?.ean ?? ""
+    ).trim();
+
+    const codigoVenda = String(
+        Object.hasOwn(dados, "codigoVenda")
+            ? dados.codigoVenda ?? ""
+            : anterior?.codigoVenda ?? ""
+    ).trim();
+
+    // O código de venda é opcional e permanece como texto.
+    // Isso preserva os zeros à esquerda.
+
+    if (codigoVenda && !/^\d{1,12}$/.test(codigoVenda)) {
+        throw new Error(
+            "O código de venda deve conter de 1 a 12 dígitos."
+        );
+    }
+
+    const outros = produtos.filter(
+        p => p.codigo !== codigo
+    );
+
+    const chave = valor =>
+        String(valor ?? "").trim().toUpperCase();
+
+    // BLOQUEIO DE EAN DUPLICADO
 
     if (
         ean &&
-        produtos.some(p =>
-            p.codigo !== codigo &&
-            String(p.ean || "").toUpperCase() ===
-                ean.toUpperCase()
+        outros.some(p =>
+            chave(p.ean) === chave(ean)
         )
     ) {
         throw new Error(
             "Este código de barras já pertence a outro produto."
+        );
+    }
+
+    // BLOQUEIO DE PLU DUPLICADO
+
+    if (
+        codigoVenda &&
+        outros.some(p =>
+            chave(p.codigoVenda) === codigoVenda
+        )
+    ) {
+        throw new Error(
+            "Este código de venda já pertence a outro produto."
+        );
+    }
+
+    // BLOQUEIO DE CONFLITO ENTRE EAN E PLU
+
+    if (
+        ean &&
+        outros.some(p =>
+            chave(p.codigoVenda) === chave(ean)
+        )
+    ) {
+        throw new Error(
+            "Este código de barras já é usado como código de venda de outro produto."
+        );
+    }
+
+    if (
+        codigoVenda &&
+        outros.some(p =>
+            chave(p.ean) === codigoVenda
+        )
+    ) {
+        throw new Error(
+            "Este código de venda já é usado como código de barras de outro produto."
         );
     }
 
@@ -807,6 +866,8 @@ export function salvarProduto(dados, codigo = null) {
             : proximoCodigo(produtos),
 
         ean,
+
+        codigoVenda,
 
         precoAbaixoCustoAutorizado,
 

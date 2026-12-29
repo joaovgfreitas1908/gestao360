@@ -1,0 +1,312 @@
+/* ========================================
+   GESTÃO360 - TEMAS GLOBAIS
+======================================== */
+
+:root {
+    color-scheme: light;
+
+    --cor-superficie: var(--cor-branco);
+    --cor-superficie-secundaria: #f8fafc;
+    --cor-campo: #eef2f6;
+    --cor-campo-bloqueado: #e1e7ef;
+    --cor-texto-sobre-primaria: #ffffff;
+
+    --cor-primaria-botao: #008c53;
+    --cor-primaria-botao-hover: #007744;
+
+    --cor-sucesso-fundo: #e5f8ed;
+    --cor-sucesso-texto: #166534;
+    --cor-aviso-fundo: #fff7ed;
+    --cor-aviso-texto: #9a3412;
+    --cor-erro-fundo: #fef2f2;
+    --cor-erro-texto: #b91c1c;
+    --cor-erro-borda: #fecaca;
+    --cor-neutro-fundo: #e9edf3;
+    --cor-neutro-texto: #475569;
+    --cor-info-fundo: #eff6ff;
+    --cor-info-texto: #1d4ed8;
+}
+
+/* PALETA ESCURA */
+
+:root[data-tema="escuro"] {
+    color-scheme: dark;
+
+    --cor-fundo: #111827;
+    --cor-superficie: #1e293b;
+    --cor-branco: var(--cor-superficie);
+    --cor-superficie-secundaria: #263449;
+    --cor-campo: #172235;
+    --cor-campo-bloqueado: #303d50;
+    --cor-texto: #f1f5f9;
+    --cor-texto-secundario: #aebed1;
+    --cor-borda: #394a60;
+
+    --cor-sidebar: #0b1929;
+    --cor-sidebar-hover: #20364c;
+    --cor-primaria: #34d399;
+    --cor-primaria-hover: #6ee7b7;
+    --cor-primaria-botao: #007644;
+    --cor-primaria-botao-hover: #00643b;
+    --cor-verde-claro: #153e35;
+
+    --cor-critico: #fca5a5;
+    --cor-urgente: #fdba74;
+    --cor-atencao: #fcd34d;
+
+    --cor-sucesso-fundo: #163d33;
+    --cor-sucesso-texto: #86efac;
+    --cor-aviso-fundo: #493522;
+    --cor-aviso-texto: #fdba74;
+    --cor-erro-fundo: #462b35;
+    --cor-erro-texto: #fecaca;
+    --cor-erro-borda: #82434a;
+    --cor-neutro-fundo: #334155;
+    --cor-neutro-texto: #cbd5e1;
+    --cor-info-fundo: #203b53;
+    --cor-info-texto: #93c5fd;
+
+    --sombra: 0 3px 12px rgba(0, 0, 0, 0.18);
+}
+
+/* BOTÃO DE TEMA GLOBAL */
+
+.botao-tema {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border: 1px solid var(--cor-borda);
+    border-radius: 9px;
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+    font-size: 19px;
+    cursor: pointer;
+}
+
+.botao-tema:hover {
+    background: var(--cor-superficie-secundaria);
+    border-color: var(--cor-primaria);
+    color: var(--cor-primaria);
+}
+
+.botao-tema:focus-visible {
+    outline: 2px solid var(--cor-primaria);
+    outline-offset: 3px;
+}
+
+/* COMPONENTES COMPARTILHADOS */
+
+[data-tema="escuro"] .sidebar,
+[data-tema="escuro"] .empresa-atual,
+[data-tema="escuro"] .aviso-sistema {
+    color: #f1f5f9;
+}
+
+[data-tema="escuro"] .menu-item.ativo,
+[data-tema="escuro"] .avatar,
+[data-tema="escuro"] .botao-primario,
+[data-tema="escuro"] .pagina-compras .botao-primario,
+[data-tema="escuro"] .pagina-ficha-fornecedor .botao-primario {
+    background-color: var(--cor-primaria-botao);
+    color: var(--cor-texto-sobre-primaria);
+}
+
+[data-tema="escuro"] .botao-primario:not([data-estado="salvo"]):not([data-estado="pendente"]):hover,
+[data-tema="escuro"] .pagina-compras .botao-primario:hover,
+[data-tema="escuro"] .pagina-ficha-fornecedor .botao-primario:not([data-estado="salvo"]):hover {
+    background: var(--cor-primaria-botao-hover);
+    border-color: var(--cor-primaria-botao-hover);
+}
+
+[data-tema="escuro"] .contador-notificacoes {
+    background-color: #b91c1c;
+    color: #ffffff;
+    border-color: var(--cor-superficie);
+}
+
+[data-tema="escuro"] .busca-global,
+[data-tema="escuro"] .alerta:hover,
+[data-tema="escuro"] .abas-cadastro {
+    background: var(--cor-superficie-secundaria);
+}
+
+[data-tema="escuro"] .abas-cadastro button.ativa {
+    background: var(--cor-superficie);
+}
+
+[data-tema="escuro"] .alerta.critico .icone-alerta,
+[data-tema="escuro"] .icone-resumo.critico {
+    background: var(--cor-erro-fundo);
+    color: var(--cor-erro-texto);
+}
+
+[data-tema="escuro"] .alerta.urgente .icone-alerta,
+[data-tema="escuro"] .alerta.atencao .icone-alerta {
+    background: var(--cor-aviso-fundo);
+    color: var(--cor-aviso-texto);
+}
+
+[data-tema="escuro"] .icone-resumo.neutro {
+    background: var(--cor-neutro-fundo);
+    color: var(--cor-neutro-texto);
+}
+
+/* CAMPOS DOS CADASTROS E SETORES */
+
+[data-tema="escuro"] .pagina-cadastro {
+    --fundo-campo: var(--cor-campo);
+    --borda-campo: var(--cor-borda);
+    --fundo-campo-bloqueado: var(--cor-campo-bloqueado);
+    --fundo-campo-foco: var(--cor-superficie);
+    --fundo-salvamento-concluido: var(--cor-sucesso-fundo);
+    --texto-salvamento-concluido: var(--cor-sucesso-texto);
+}
+
+[data-tema="escuro"] .pagina-setores,
+[data-tema="escuro"] .modal-classificacao {
+    --fundo-campo-setor: var(--cor-campo);
+    --borda-campo-setor: var(--cor-borda);
+    --fundo-selecao-setor: var(--cor-sucesso-fundo);
+}
+
+[data-tema="escuro"] .pagina-ficha-fornecedor .grade-cadastro input:not([type="checkbox"]),
+[data-tema="escuro"] .pagina-ficha-fornecedor .grade-cadastro select,
+[data-tema="escuro"] .pagina-ficha-fornecedor .grade-cadastro textarea {
+    background-color: var(--cor-campo);
+}
+
+[data-tema="escuro"] .grade-cadastro input[readonly],
+[data-tema="escuro"] .grade-cadastro input:disabled:not([type="checkbox"]),
+[data-tema="escuro"] .grade-cadastro select:disabled,
+[data-tema="escuro"] .grade-cadastro textarea:disabled,
+[data-tema="escuro"] .pagina-ficha-fornecedor .grade-cadastro input[readonly],
+[data-tema="escuro"] .grade-setores input:disabled,
+[data-tema="escuro"] .grade-setores input[readonly],
+[data-tema="escuro"] .grade-setores select:disabled {
+    background: var(--cor-campo-bloqueado);
+    color: var(--cor-texto-secundario);
+}
+
+[data-tema="escuro"] input::placeholder,
+[data-tema="escuro"] textarea::placeholder,
+[data-tema="escuro"] .grade-cadastro input::placeholder,
+[data-tema="escuro"] .grade-cadastro textarea::placeholder {
+    color: var(--cor-texto-secundario);
+}
+
+[data-tema="escuro"] select option {
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+}
+
+/* TABELAS E ÁREAS DE CONSULTA */
+
+[data-tema="escuro"] .tabela-produtos th,
+[data-tema="escuro"] .tabela-produtos tr:hover td,
+[data-tema="escuro"] .tabela-historico th,
+[data-tema="escuro"] .tabela-vinculos-fornecedores th,
+[data-tema="escuro"] .tabela-vinculos-fornecedores tbody tr:hover,
+[data-tema="escuro"] .tabela-vinculados thead,
+[data-tema="escuro"] .tabela-vinculados tbody tr:hover,
+[data-tema="escuro"] .tabela-setores tbody tr:hover,
+[data-tema="escuro"] .estado-vazio-historico,
+[data-tema="escuro"] #vinculosFornecedorVazios,
+[data-tema="escuro"] #historicoFornecedorVazio {
+    background: var(--cor-superficie-secundaria);
+}
+
+[data-tema="escuro"] .tabela-setores tbody tr.selecionado {
+    background: var(--cor-sucesso-fundo);
+}
+
+/* SITUAÇÕES E MENSAGENS */
+
+[data-tema="escuro"] .situacao-produto.ativo,
+[data-tema="escuro"] .situacao-fornecedor.ativo,
+[data-tema="escuro"] .situacao-classificacao.ativo,
+[data-tema="escuro"] .menor-cotacao,
+[data-tema="escuro"] .origem-preco.compra {
+    background: var(--cor-sucesso-fundo);
+    color: var(--cor-sucesso-texto);
+}
+
+[data-tema="escuro"] .situacao-produto.inativo,
+[data-tema="escuro"] .situacao-fornecedor.inativo,
+[data-tema="escuro"] .situacao-classificacao.inativo,
+[data-tema="escuro"] .pedido-status.rascunho {
+    background: var(--cor-neutro-fundo);
+    color: var(--cor-neutro-texto);
+}
+
+[data-tema="escuro"] .pedido-status.emitido,
+[data-tema="escuro"] .alerta-preco {
+    background: var(--cor-aviso-fundo);
+    color: var(--cor-aviso-texto);
+}
+
+[data-tema="escuro"] .pedido-status.cancelado,
+[data-tema="escuro"] .mensagem-cadastro.erro,
+[data-tema="escuro"] .pagina-ficha-fornecedor .mensagem-cadastro.erro,
+[data-tema="escuro"] .mensagem-setores.erro,
+[data-tema="escuro"] .pagina-compras .pedido-erro {
+    background: var(--cor-erro-fundo);
+    color: var(--cor-erro-texto);
+    border-color: var(--cor-erro-borda);
+}
+
+[data-tema="escuro"] .origem-preco.cotacao {
+    background: var(--cor-info-fundo);
+    color: var(--cor-info-texto);
+}
+
+[data-tema="escuro"] #salvarProduto[data-estado="salvo"]:disabled,
+[data-tema="escuro"] #salvarSetor[data-estado="salvo"]:disabled,
+[data-tema="escuro"] .pagina-ficha-fornecedor #salvarFornecedor[data-estado="salvo"] {
+    background: var(--cor-sucesso-fundo);
+    color: var(--cor-sucesso-texto);
+    border-color: var(--cor-borda);
+}
+
+[data-tema="escuro"] .resumo-cotacao-fornecedor {
+    border-color: var(--cor-borda);
+}
+
+[data-tema="escuro"] .resumo-cotacao-fornecedor span {
+    color: var(--cor-sucesso-texto);
+}
+
+[data-tema="escuro"] .botao-acao-classificacao.inativar {
+    color: var(--cor-aviso-texto);
+}
+
+[data-tema="escuro"] .botao-acao-classificacao.inativar:hover {
+    background: var(--cor-aviso-fundo);
+    border-color: var(--cor-aviso-texto);
+}
+
+[data-tema="escuro"] .botao-acao-vinculo.remover:hover {
+    background: var(--cor-erro-fundo);
+}
+
+[data-tema="escuro"] .botao-fechar-modal:hover {
+    background: var(--cor-superficie-secundaria);
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 600px) {
+
+    .botao-tema {
+        width: 32px;
+        height: 32px;
+        font-size: 17px;
+    }
+
+    .acoes-topbar {
+        gap: 8px;
+    }
+
+}

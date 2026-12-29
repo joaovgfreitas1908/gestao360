@@ -1,5 +1,8 @@
 // Gestão360 — estrutura compartilhada de setores e categorias.
 
+import { listarProdutos } from "./produtos-dados.js";
+import { listarFornecedores } from "./fornecedores-dados.js";
+
 export const CHAVE_SETORES = "gestao360-setores-v1";
 
 const copiar = valor => JSON.parse(JSON.stringify(valor));
@@ -82,7 +85,7 @@ function criarItem(nome, prefixo) {
     return item;
 }
 
-// Validação das metas gerenciais.
+// VALIDACAO DAS METAS GERENCIAIS
 
 function validarDinheiro(valor) {
     return valor === null ||
@@ -100,7 +103,7 @@ function validarMargem(valor) {
     );
 }
 
-// Não substitui dados inválidos por uma lista vazia.
+// VALIDACAO DA ESTRUTURA
 
 function validarEstrutura(setores) {
     if (!Array.isArray(setores)) {
@@ -175,12 +178,17 @@ function validarEstrutura(setores) {
     validarLista(setores, "S");
 }
 
-// Carregamento e armazenamento dos dados.
+// ARMAZENAMENTO
 
-function carregarSetores() {
+function carregarEstrutura() {
     const salvos = localStorage.getItem(CHAVE_SETORES);
 
-    if (salvos === null) return [];
+    if (salvos === null) {
+        return {
+            setores: [],
+            exclusoes: []
+        };
+    }
 
     const dados = JSON.parse(salvos);
 
@@ -192,23 +200,78 @@ function carregarSetores() {
 
     validarEstrutura(dados.setores);
 
-    return dados.setores;
+    const exclusoes = dados.exclusoes ?? [];
+
+    if (
+        !Array.isArray(exclusoes) ||
+        exclusoes.some(valor => {
+            if (typeof valor !== "string") return true;
+
+            try {
+                const caminho = JSON.parse(valor);
+
+                return !Array.isArray(caminho) ||
+                    caminho.length < 1 ||
+                    caminho.length > 3 ||
+                    caminho.some(n =>
+                        typeof n !== "string" || !chave(n)
+                    );
+            } catch {
+                return true;
+            }
+        })
+    ) {
+        throw new Error(
+            "Registro de exclusões de classificações inválido."
+        );
+    }
+
+    return {
+        setores: dados.setores,
+        exclusoes
+    };
 }
 
-function gravarSetores(setores) {
+function carregarSetores() {
+    return carregarEstrutura().setores;
+}
+
+function gravarSetores(
+    setores,
+    exclusoes = carregarEstrutura().exclusoes
+) {
     validarEstrutura(setores);
 
     localStorage.setItem(
         CHAVE_SETORES,
         JSON.stringify({
             versao: 1,
-            setores
+            setores,
+            exclusoes: [...new Set(exclusoes)]
         })
     );
 }
 
-// Importa as classificações existentes sem duplicar nomes
-// e sem reativar ou recriar classificações renomeadas.
+// REGISTRO DAS CLASSIFICACOES EXCLUIDAS
+
+function caminhosExclusao(...grupos) {
+    let caminhos = [[]];
+
+    for (const grupo of grupos) {
+        caminhos = caminhos.flatMap(caminho =>
+            grupo.map(nome => [
+                ...caminho,
+                chave(nome)
+            ])
+        );
+    }
+
+    return caminhos.map(caminho =>
+        JSON.stringify(caminho)
+    );
+}
+
+// SINCRONIZACAO DE CLASSIFICACOES
 
 export function sincronizarSetores(classificacoes = []) {
     if (!Array.isArray(classificacoes)) {
@@ -217,14 +280,30 @@ export function sincronizarSetores(classificacoes = []) {
         );
     }
 
-    const setores = carregarSetores();
+    const { setores, exclusoes } = carregarEstrutura();
+
+    const removidos = new Set(exclusoes);
 
     let alterado = false;
 
-    function garantirItem(itens, nome, prefixo) {
+    function garantirItem(
+        itens,
+        nome,
+        prefixo,
+        ...superiores
+    ) {
         const existente = porNome(itens, nome);
 
         if (existente) return existente;
+
+        const caminhos = caminhosExclusao(
+            ...superiores.map(nomesDoItem),
+            [nome]
+        );
+
+        if (caminhos.some(c => removidos.has(c))) {
+            return null;
+        }
 
         const novo = criarItem(nome, prefixo);
 
@@ -260,29 +339,34 @@ export function sincronizarSetores(classificacoes = []) {
             "S"
         );
 
-        if (!nomeCategoria) continue;
+        if (!setor || !nomeCategoria) continue;
 
         const categoria = garantirItem(
             setor.categorias,
             nomeCategoria,
-            "C"
+            "C",
+            setor
         );
 
-        if (nomeSubcategoria) {
+        if (categoria && nomeSubcategoria) {
             garantirItem(
                 categoria.subcategorias,
                 nomeSubcategoria,
-                "SC"
+                "SC",
+                setor,
+                categoria
             );
         }
     }
 
-    if (alterado) gravarSetores(setores);
+    if (alterado) {
+        gravarSetores(setores, exclusoes);
+    }
 
     return copiar(setores);
 }
 
-// Listagem e busca de setores.
+// LISTAGEM E BUSCA
 
 export function listarSetores(classificacoes = []) {
     return sincronizarSetores(classificacoes).sort(
@@ -293,11 +377,12 @@ export function listarSetores(classificacoes = []) {
 }
 
 export function buscarSetor(id) {
-    return carregarSetores().find(s => s.id === id) || null;
+    return carregarSetores().find(
+        s => s.id === id
+    ) || null;
 }
 
-// Resolve os nomes antigos para os nomes atuais sem reescrever
-// os históricos nem os arquivos de produtos e fornecedores.
+// RESOLUCAO DOS NOMES ATUAIS E ANTERIORES
 
 export function resolverClassificacao(
     classificacao,
@@ -319,13 +404,14 @@ export function resolverClassificacao(
     );
 
     return {
-        setor: setor?.nome || classificacao.setor || "",
+        setor: setor?.nome ||
+            classificacao.setor || "",
 
-        categoria:
-            categoria?.nome || classificacao.categoria || "",
+        categoria: categoria?.nome ||
+            classificacao.categoria || "",
 
-        subcategoria:
-            subcategoria?.nome || classificacao.subcategoria || ""
+        subcategoria: subcategoria?.nome ||
+            classificacao.subcategoria || ""
     };
 }
 
@@ -333,11 +419,11 @@ export function resolverNomeSetor(
     nome,
     setores = carregarSetores()
 ) {
-    return porNome(setores, nome)?.nome || limparNome(nome);
+    return porNome(setores, nome)?.nome ||
+        limparNome(nome);
 }
 
-// Formato compatível com os seletores de produtos e fornecedores.
-// A situação efetiva considera também as classificações superiores.
+// LISTAGEM ESTRUTURADA
 
 export function listarClassificacoesEstruturadas(
     classificacoes = [],
@@ -397,7 +483,7 @@ export function listarClassificacoesEstruturadas(
         : registros.filter(r => r.ativa);
 }
 
-// Localização de registros.
+// LOCALIZACAO DE REGISTROS
 
 function localizarSetor(setores, id) {
     const setor = setores.find(s => s.id === id);
@@ -421,8 +507,7 @@ function localizarCategoria(setor, id) {
     return categoria;
 }
 
-// Reserva nomes anteriores para que referências legadas
-// não sejam confundidas com um novo cadastro.
+// ATUALIZACAO DE NOMES
 
 function atualizarNome(itens, item, nome) {
     const conflito = itens.find(outro =>
@@ -459,13 +544,15 @@ function aplicarSituacao(item, dados) {
     if (!Object.hasOwn(dados, "ativo")) return;
 
     if (typeof dados.ativo !== "boolean") {
-        throw new Error("Informe uma situação válida.");
+        throw new Error(
+            "Informe uma situação válida."
+        );
     }
 
     item.ativo = dados.ativo;
 }
 
-// Validação dos dados gerenciais do setor.
+// DADOS GERENCIAIS
 
 function validarDadosSetor(dados) {
     const responsavel = limparNome(dados.responsavel);
@@ -501,7 +588,7 @@ function validarDadosSetor(dados) {
     };
 }
 
-// Cadastro, edição e situação dos setores.
+// CADASTRO E EDICAO DE SETORES
 
 export function salvarSetor(dados, id = null) {
     const setores = carregarSetores();
@@ -530,7 +617,7 @@ export function salvarSetor(dados, id = null) {
     return copiar(setor);
 }
 
-// Cadastro e edição de categorias.
+// CADASTRO E EDICAO DE CATEGORIAS
 
 export function salvarCategoria(
     setorId,
@@ -569,7 +656,7 @@ export function salvarCategoria(
     return copiar(categoria);
 }
 
-// Cadastro e edição de subcategorias.
+// CADASTRO E EDICAO DE SUBCATEGORIAS
 
 export function salvarSubcategoria(
     setorId,
@@ -622,8 +709,262 @@ export function salvarSubcategoria(
     return copiar(subcategoria);
 }
 
-// Cadastro de classificações pela ficha do produto.
-// Uma operação grava a hierarquia inteira de forma consistente.
+// EXCLUSAO SEGURA DE CLASSIFICACOES
+
+function excluirClassificacao(
+    setorId,
+    categoriaId,
+    subcategoriaId,
+    incluirDescendentes
+) {
+    const fornecedores = listarFornecedores();
+    const produtos = listarProdutos();
+
+    const { setores, exclusoes } = carregarEstrutura();
+
+    const setor = localizarSetor(setores, setorId);
+
+    const categoria = categoriaId
+        ? localizarCategoria(setor, categoriaId)
+        : null;
+
+    const subcategoria = subcategoriaId
+        ? categoria?.subcategorias.find(
+            sc => sc.id === subcategoriaId
+        )
+        : null;
+
+    if (subcategoriaId && !subcategoria) {
+        throw new Error(
+            "Subcategoria não encontrada."
+        );
+    }
+
+    const item = subcategoria || categoria || setor;
+
+    // VERIFICA OS PRODUTOS VINCULADOS
+
+    const vinculados = produtos.filter(p => {
+        if (
+            p.setorId !== setor.id &&
+            !nomesDoItem(setor).includes(chave(p.setor))
+        ) {
+            return false;
+        }
+
+        if (
+            categoria &&
+            p.categoriaId !== categoria.id &&
+            !nomesDoItem(categoria).includes(chave(p.categoria))
+        ) {
+            return false;
+        }
+
+        if (
+            subcategoria &&
+            p.subcategoriaId !== subcategoria.id &&
+            !nomesDoItem(subcategoria).includes(chave(p.subcategoria))
+        ) {
+            return false;
+        }
+
+        return true;
+    });
+
+    // VERIFICA OS FORNECEDORES VINCULADOS
+
+    const fornecedoresVinculados = categoria
+        ? []
+        : fornecedores.filter(f =>
+            (f.setorIds || []).includes(setor.id) ||
+            (f.setores || []).some(nome =>
+                nomesDoItem(setor).includes(chave(nome))
+            )
+        );
+
+    if (
+        vinculados.length ||
+        fornecedoresVinculados.length
+    ) {
+        const motivos = [];
+
+        if (vinculados.length) {
+            motivos.push(
+                vinculados.length +
+                " produto(s) vinculado(s). " +
+                "Transfira-os para outra classificação, " +
+                "inclusive os inativos, antes de excluir."
+            );
+        }
+
+        if (fornecedoresVinculados.length) {
+            motivos.push(
+                fornecedoresVinculados.length +
+                " fornecedor(es) vinculado(s). " +
+                "Remova o setor do cadastro desses fornecedores."
+            );
+        }
+
+        throw new Error(
+            'Não é possível excluir "' +
+            item.nome +
+            '". ' +
+            motivos.join(" ")
+        );
+    }
+
+    // VERIFICA AS CLASSIFICACOES SUBORDINADAS
+
+    const totalCategorias = categoria
+        ? 0
+        : setor.categorias.length;
+
+    const totalSubcategorias = subcategoria
+        ? 0
+        : categoria
+            ? categoria.subcategorias.length
+            : setor.categorias.reduce(
+                (total, c) =>
+                    total + c.subcategorias.length,
+                0
+            );
+
+    if (
+        (totalCategorias || totalSubcategorias) &&
+        incluirDescendentes !== true
+    ) {
+        throw new Error(
+            "Existem classificações subordinadas. " +
+            "Exclua-as primeiro ou confirme a exclusão conjunta."
+        );
+    }
+
+    // IMPEDE A RECRIACAO AUTOMATICA
+
+    const removidos = new Set(exclusoes);
+
+    function marcar(...itens) {
+        caminhosExclusao(
+            ...itens.map(nomesDoItem)
+        ).forEach(caminho =>
+            removidos.add(caminho)
+        );
+    }
+
+    function marcarCategoria(c) {
+        marcar(setor, c);
+
+        for (const sc of c.subcategorias) {
+            marcar(setor, c, sc);
+        }
+    }
+
+    // EXECUTA A EXCLUSAO
+
+    if (subcategoria) {
+        marcar(setor, categoria, subcategoria);
+
+        categoria.subcategorias =
+            categoria.subcategorias.filter(
+                sc => sc.id !== subcategoria.id
+            );
+
+    } else if (categoria) {
+        marcarCategoria(categoria);
+
+        setor.categorias =
+            setor.categorias.filter(
+                c => c.id !== categoria.id
+            );
+
+    } else {
+        marcar(setor);
+
+        for (const c of setor.categorias) {
+            marcarCategoria(c);
+        }
+
+        setores.splice(
+            setores.findIndex(s => s.id === setor.id),
+            1
+        );
+    }
+
+    gravarSetores(setores, [...removidos]);
+
+    return {
+        id: item.id,
+        nome: item.nome,
+        totalCategorias,
+        totalSubcategorias
+    };
+}
+
+// EXCLUIR SETOR
+
+export function excluirSetor(
+    id,
+    { incluirDescendentes = false } = {}
+) {
+    return excluirClassificacao(
+        id,
+        null,
+        null,
+        incluirDescendentes
+    );
+}
+
+// EXCLUIR CATEGORIA
+
+export function excluirCategoria(
+    setorId,
+    categoriaId,
+    { incluirDescendentes = false } = {}
+) {
+    if (
+        typeof categoriaId !== "string" ||
+        !categoriaId
+    ) {
+        throw new Error(
+            "Informe a categoria a excluir."
+        );
+    }
+
+    return excluirClassificacao(
+        setorId,
+        categoriaId,
+        null,
+        incluirDescendentes
+    );
+}
+
+// EXCLUIR SUBCATEGORIA
+
+export function excluirSubcategoria(
+    setorId,
+    categoriaId,
+    subcategoriaId
+) {
+    if (
+        typeof categoriaId !== "string" ||
+        !categoriaId ||
+        typeof subcategoriaId !== "string" ||
+        !subcategoriaId
+    ) {
+        throw new Error(
+            "Informe a categoria e a subcategoria a excluir."
+        );
+    }
+
+    return excluirClassificacao(
+        setorId,
+        categoriaId,
+        subcategoriaId,
+        false
+    );
+}
+
+// CADASTRO PELA FICHA DO PRODUTO
 
 export function adicionarClassificacaoEstruturada(
     setor,
@@ -697,8 +1038,7 @@ export function adicionarClassificacaoEstruturada(
     };
 }
 
-// Consulta gerencial.
-// Não altera produtos, fornecedores ou seus históricos.
+// RESUMO GERENCIAL DOS SETORES
 
 export function obterResumoSetores(
     produtos = [],

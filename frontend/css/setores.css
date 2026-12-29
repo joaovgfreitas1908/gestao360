@@ -311,23 +311,24 @@
 .tabela-setores-scroll {
     width: 100%;
     overflow-x: auto;
+    scrollbar-width: thin;
 }
 
 .tabela-setores {
     width: 100%;
-    min-width: 490px;
+    min-width: 460px;
     border-collapse: collapse;
     text-align: left;
     font-size: 13px;
 }
 
 .painel-subcategorias .tabela-setores {
-    min-width: 370px;
+    min-width: 330px;
 }
 
 .tabela-setores th,
 .tabela-setores td {
-    padding: 12px 10px;
+    padding: 12px 8px;
     border-bottom: 1px solid var(--cor-borda);
     vertical-align: middle;
 }
@@ -341,12 +342,17 @@
 }
 
 .tabela-setores td:first-child {
-    min-width: 115px;
+    min-width: 108px;
     overflow-wrap: anywhere;
 }
 
 .tabela-setores td:not(:first-child) {
     white-space: nowrap;
+}
+
+.tabela-setores th:last-child {
+    width: 1%;
+    text-align: center;
 }
 
 .tabela-setores tbody tr:hover {
@@ -399,15 +405,21 @@
 .acoes-classificacao {
     display: flex;
     align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
     gap: 5px;
+    width: max-content;
+    margin-inline: auto;
 }
 
 .botao-acao-classificacao {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    flex: 0 0 32px;
     width: 32px;
     height: 32px;
+    padding: 0;
     border: 1px solid var(--cor-borda);
     border-radius: 7px;
     background: var(--cor-branco);
@@ -420,6 +432,8 @@
     border-color: #b1dfc4;
 }
 
+/* BOTÃO DE INATIVAÇÃO */
+
 .botao-acao-classificacao.inativar {
     color: #b45309;
 }
@@ -427,6 +441,28 @@
 .botao-acao-classificacao.inativar:hover {
     background: #fff7ed;
     border-color: #fed7aa;
+}
+
+/* BOTÃO DE EXCLUSÃO DEFINITIVA */
+
+.botao-acao-classificacao.excluir {
+    color: var(--cor-erro-texto, #b91c1c);
+}
+
+.botao-acao-classificacao.excluir:hover {
+    background: var(--cor-erro-fundo, #fef2f2);
+    border-color: var(--cor-erro-borda, #fecaca);
+}
+
+/* ACESSIBILIDADE DOS BOTÕES */
+
+.botao-acao-classificacao:focus-visible {
+    outline: 2px solid var(--cor-primaria);
+    outline-offset: 2px;
+}
+
+.botao-acao-classificacao.excluir:focus-visible {
+    outline-color: var(--cor-erro-texto, #b91c1c);
 }
 
 .rodape-lista-setores {

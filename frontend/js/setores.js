@@ -13,7 +13,10 @@ import {
     obterResumoSetores,
     salvarSetor,
     salvarCategoria,
-    salvarSubcategoria
+    salvarSubcategoria,
+    excluirSetor,
+    excluirCategoria,
+    excluirSubcategoria
 } from "./setores-dados.js";
 
 const el = id => document.getElementById(id);
@@ -62,6 +65,10 @@ function executar(acao) {
         acao();
     } catch (erro) {
         mostrarErro(erro.message);
+
+        el("erroSetores").scrollIntoView?.({
+            block: "center"
+        });
     }
 }
 
@@ -100,11 +107,12 @@ function atualizarDados() {
         );
 
     el("totalSubcategorias").textContent =
-        setores.reduce((total, s) =>
-            total + s.categorias.reduce(
-                (n, c) => n + c.subcategorias.length,
-                0
-            ),
+        setores.reduce(
+            (total, s) =>
+                total + s.categorias.reduce(
+                    (n, c) => n + c.subcategorias.length,
+                    0
+                ),
             0
         );
 
@@ -137,7 +145,10 @@ function nomeClicavel(nome, selecionado, acao) {
         String(selecionado)
     );
 
-    botao.addEventListener("click", () => executar(acao));
+    botao.addEventListener(
+        "click",
+        () => executar(acao)
+    );
 
     return botao;
 }
@@ -188,7 +199,10 @@ function botaoAcao(
 
     botao.appendChild(i);
 
-    botao.addEventListener("click", () => executar(acao));
+    botao.addEventListener(
+        "click",
+        () => executar(acao)
+    );
 
     return botao;
 }
@@ -197,17 +211,22 @@ function acoesTabela(
     item,
     editar,
     alternar,
+    excluir,
     podeAtivar = true
 ) {
     const div = document.createElement("div");
 
     div.className = "acoes-classificacao";
 
+    // EDITAR
+
     div.appendChild(botaoAcao(
         "bi-pencil-square",
         "Editar " + item.nome,
         editar
     ));
+
+    // ATIVAR OU INATIVAR
 
     div.appendChild(botaoAcao(
         item.ativo
@@ -223,6 +242,15 @@ function acoesTabela(
         item.ativo ? "inativar" : "",
 
         !item.ativo && !podeAtivar
+    ));
+
+    // EXCLUIR DEFINITIVAMENTE
+
+    div.appendChild(botaoAcao(
+        "bi-trash",
+        "Excluir " + item.nome,
+        excluir,
+        "excluir"
     ));
 
     return div;
@@ -286,7 +314,9 @@ function renderizarSetores() {
                 }
             },
 
-            () => alternarSetor(setor.id)
+            () => alternarSetor(setor.id),
+
+            () => removerSetor(setor.id)
         ));
 
         corpo.appendChild(linha);
@@ -305,7 +335,7 @@ function renderizarSetores() {
         " setores";
 }
 
-// CONTROLE DE ALTERAÇÕES
+// CONTROLE DE ALTERACOES
 
 function capturarEstadoSetor() {
     return JSON.stringify([
@@ -467,11 +497,8 @@ function fecharSetor() {
     if (!confirmarDescarteSetor()) return;
 
     setorSelecionado = null;
-
     categoriaSelecionada = null;
-
     editandoSetor = false;
-
     estadoInicialSetor = null;
 
     el("nenhumSetorSelecionado").hidden = false;
@@ -506,7 +533,7 @@ function recarregarSelecao(id, categoriaId = null) {
     }
 }
 
-// VALIDAÇÃO DO FORMULÁRIO
+// VALIDACAO DO FORMULARIO
 
 function validarFormularioSetor() {
     const nome = el("nomeSetor");
@@ -603,7 +630,7 @@ formSetor.addEventListener("submit", evento => {
     });
 });
 
-// ATIVAÇÃO E INATIVAÇÃO DE SETORES
+// ATIVACAO E INATIVACAO DE SETORES
 
 function alternarSetor(id) {
     if (!confirmarDescarteSetor()) return;
@@ -626,6 +653,221 @@ function alternarSetor(id) {
         ativo
             ? "Setor ativado."
             : "Setor inativado."
+    );
+}
+
+// CONFIRMACAO DE EXCLUSAO
+
+function confirmarExclusao(
+    item,
+    tipo,
+    totalCategorias = 0,
+    totalSubcategorias = 0
+) {
+    if (!item) {
+        throw new Error(
+            "Classificação não encontrada."
+        );
+    }
+
+    const vinculos = [];
+
+    if (item.totalProdutos > 0) {
+        vinculos.push(
+            item.totalProdutos +
+            " produto(s) vinculado(s). " +
+            "Transfira-os para outra classificação, inclusive os inativos."
+        );
+    }
+
+    if (
+        tipo === "setor" &&
+        item.totalFornecedores > 0
+    ) {
+        vinculos.push(
+            item.totalFornecedores +
+            " fornecedor(es) relacionado(s). " +
+            "Confira e remova o vínculo com o setor quando necessário."
+        );
+    }
+
+    if (vinculos.length) {
+        throw new Error(
+            'Não é possível excluir "' +
+            item.nome +
+            '". ' +
+            vinculos.join(" ")
+        );
+    }
+
+    const descendentes = [];
+
+    if (totalCategorias) {
+        descendentes.push(
+            totalCategorias + " categoria(s)"
+        );
+    }
+
+    if (totalSubcategorias) {
+        descendentes.push(
+            totalSubcategorias + " subcategoria(s)"
+        );
+    }
+
+    const mensagem = [
+
+        'Excluir definitivamente ' +
+            tipo +
+            ' "' +
+            item.nome +
+            '"?',
+
+        descendentes.length
+            ? "Todas as classificações subordinadas também serão excluídas (" +
+                descendentes.join(" e ") +
+                "), se não houver vínculos."
+            : "",
+
+        "Nenhum produto, fornecedor ou histórico será apagado.",
+
+        "Esta ação não pode ser desfeita."
+
+    ].filter(Boolean).join("\n\n");
+
+    return window.confirm(mensagem);
+}
+
+// EXCLUSAO DEFINITIVA DE SETOR
+
+function removerSetor(id) {
+    exigirSetorSalvo();
+
+    const setor = setores.find(s => s.id === id);
+
+    if (!setor) {
+        throw new Error("Setor não encontrado.");
+    }
+
+    const totalCategorias =
+        setor.categorias.length;
+
+    const totalSubcategorias =
+        setor.categorias.reduce(
+            (total, categoria) =>
+                total + categoria.subcategorias.length,
+            0
+        );
+
+    if (!confirmarExclusao(
+        setor,
+        "setor",
+        totalCategorias,
+        totalSubcategorias
+    )) return;
+
+    const manterSetor =
+        setorSelecionado === id
+            ? null
+            : setorSelecionado;
+
+    const manterCategoria =
+        manterSetor
+            ? categoriaSelecionada
+            : null;
+
+    excluirSetor(id, {
+        incluirDescendentes:
+            totalCategorias > 0 ||
+            totalSubcategorias > 0
+    });
+
+    recarregarSelecao(
+        manterSetor,
+        manterCategoria
+    );
+
+    mostrarAviso(
+        "Setor excluído com sucesso!"
+    );
+}
+
+// EXCLUSAO DEFINITIVA DE CATEGORIA
+
+function removerCategoria(id) {
+    exigirSetorSalvo();
+
+    const setor = atual();
+
+    const categoria = setor?.categorias.find(
+        c => c.id === id
+    );
+
+    if (!categoria) {
+        throw new Error(
+            "Categoria não encontrada."
+        );
+    }
+
+    const totalSubcategorias =
+        categoria.subcategorias.length;
+
+    if (!confirmarExclusao(
+        categoria,
+        "categoria",
+        0,
+        totalSubcategorias
+    )) return;
+
+    excluirCategoria(setor.id, id, {
+        incluirDescendentes:
+            totalSubcategorias > 0
+    });
+
+    recarregarSelecao(
+        setor.id,
+
+        categoriaSelecionada === id
+            ? null
+            : categoriaSelecionada
+    );
+
+    mostrarAviso(
+        "Categoria excluída com sucesso!"
+    );
+}
+
+// EXCLUSAO DEFINITIVA DE SUBCATEGORIA
+
+function removerSubcategoria(id) {
+    exigirSetorSalvo();
+
+    const setor = atual();
+
+    const categoria = categoriaAtual();
+
+    const subcategoria =
+        categoria?.subcategorias.find(
+            sc => sc.id === id
+        );
+
+    if (!confirmarExclusao(
+        subcategoria,
+        "subcategoria"
+    )) return;
+
+    excluirSubcategoria(
+        setor.id,
+        categoria.id,
+        id
+    );
+
+    recarregarSelecao(
+        setor.id,
+        categoria.id
+    );
+
+    mostrarAviso(
+        "Subcategoria excluída com sucesso!"
     );
 }
 
@@ -685,6 +927,8 @@ function renderizarCategorias() {
             ),
 
             () => alternarCategoria(categoria.id),
+
+            () => removerCategoria(categoria.id),
 
             setor.ativo
         ));
@@ -793,6 +1037,8 @@ function renderizarSubcategorias() {
 
             () => alternarSubcategoria(subcategoria.id),
 
+            () => removerSubcategoria(subcategoria.id),
+
             categoria.ativoEfetivo
         ));
 
@@ -843,7 +1089,7 @@ function alternarSubcategoria(id) {
     );
 }
 
-// MODAL DE CLASSIFICAÇÕES
+// MODAL DE CLASSIFICACOES
 
 function capturarEstadoModal() {
     return JSON.stringify([
@@ -949,7 +1195,7 @@ function fecharModal(forcar = false) {
     estadoInicialModal = null;
 }
 
-// SALVAMENTO DAS CLASSIFICAÇÕES
+// SALVAMENTO DAS CLASSIFICACOES
 
 formClassificacao.addEventListener("submit", evento => {
     evento.preventDefault();
@@ -1054,7 +1300,7 @@ formClassificacao.addEventListener("submit", evento => {
     }
 });
 
-// EVENTOS DA PÁGINA
+// EVENTOS DA PAGINA
 
 el("buscaSetores").addEventListener(
     "input",
@@ -1145,11 +1391,12 @@ el("nomeClassificacao").addEventListener("input", evento => {
     mostrarErroModal();
 });
 
-// PROTEÇÃO CONTRA PERDA DE ALTERAÇÕES
+// PROTECAO CONTRA PERDA DE ALTERACOES
 
 window.addEventListener("beforeunload", evento => {
     if (setorAlterado() || modalAlterado()) {
         evento.preventDefault();
+
         evento.returnValue = "";
     }
 });
@@ -1242,7 +1489,7 @@ document.addEventListener("keydown", evento => {
     }
 });
 
-// PERFIL DO USUÁRIO
+// PERFIL DO USUARIO
 
 el("botaoPerfil").addEventListener("click", () => {
     mostrarAviso(
@@ -1250,7 +1497,7 @@ el("botaoPerfil").addEventListener("click", () => {
     );
 });
 
-// NOTIFICAÇÕES
+// NOTIFICACOES
 
 function atualizarNotificacoes() {
     const ids = [
@@ -1287,7 +1534,7 @@ function atualizarNotificacoes() {
         quantidade === 0;
 }
 
-// INICIALIZAÇÃO
+// INICIALIZACAO
 
 try {
     atualizarDados();

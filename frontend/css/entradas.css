@@ -1,0 +1,429 @@
+/* ========================================
+   GESTÃO360
+   ENTRADAS DE MERCADORIAS
+======================================== */
+
+/* ORGANIZAÇÃO DOS FORMULÁRIOS */
+
+.entrada-grade {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    align-items: end;
+    margin: 20px 0;
+}
+
+.entrada-grade > * {
+    min-width: 0;
+}
+
+.entrada-largura-total {
+    grid-column: 1 / -1;
+}
+
+.entrada-grade .campo-filtro {
+    min-width: 0;
+}
+
+.entrada-grade input,
+.entrada-grade select {
+    width: 100%;
+}
+
+/* CABEÇALHO DO EDITOR */
+
+#entradaEditor .cabecalho-listagem,
+#entradaDetalhe .cabecalho-listagem {
+    align-items: flex-start;
+    gap: 16px;
+}
+
+#entradaEditor .cabecalho-listagem p,
+#entradaDetalhe .cabecalho-listagem p {
+    color: var(--cor-texto-secundario);
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+/* TABELA DOS PRODUTOS */
+
+.entrada-tabela-itens {
+    width: 100%;
+    min-width: 1160px;
+    border-collapse: collapse;
+}
+
+.entrada-tabela-itens th,
+.entrada-tabela-itens td {
+    padding: 14px 12px;
+    vertical-align: middle;
+}
+
+.entrada-tabela-itens th {
+    font-size: 13px;
+    white-space: normal;
+}
+
+.entrada-tabela-itens td:first-child {
+    min-width: 190px;
+}
+
+.entrada-tabela-itens td:nth-child(6),
+.entrada-tabela-itens td:nth-child(7) {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+/* CAMPOS DE QUANTIDADE E PREÇO */
+
+.entrada-tabela-itens input,
+.entrada-tabela-itens select {
+    width: 100%;
+    min-height: 40px;
+    padding: 9px 10px;
+    border: 1px solid var(--cor-borda);
+    border-radius: 7px;
+    background: var(--cor-campo);
+    color: var(--cor-texto);
+    font-family: inherit;
+    font-size: 13px;
+    box-sizing: border-box;
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
+}
+
+.entrada-tabela-itens input:focus,
+.entrada-tabela-itens select:focus {
+    outline: none;
+    border-color: var(--cor-primaria);
+    box-shadow: 0 0 0 2px var(--cor-sucesso-fundo);
+}
+
+.entrada-tabela-itens input:disabled,
+.entrada-tabela-itens select:disabled {
+    background: var(--cor-campo-bloqueado);
+    color: var(--cor-texto-secundario);
+    cursor: not-allowed;
+}
+
+.entrada-tabela-itens
+> tbody
+> tr:not(.entrada-linha-detalhes)
+> td
+> input {
+    width: 100px;
+}
+
+/* CONVERSÃO DAS UNIDADES */
+
+.entrada-conversao {
+    display: grid;
+    grid-template-columns: 75px 80px;
+    align-items: center;
+    gap: 6px;
+}
+
+.entrada-conversao .pedido-detalhe {
+    grid-column: 1 / -1;
+    margin-top: 2px;
+}
+
+/* AÇÕES DOS PRODUTOS */
+
+.entrada-acoes-item {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+}
+
+.entrada-acoes-item button {
+    justify-content: center;
+    padding: 8px 12px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.entrada-acoes-item
+button[aria-expanded="true"] {
+    color: var(--cor-sucesso-texto);
+    background: var(--cor-sucesso-fundo);
+    border-color: var(--cor-primaria);
+}
+
+/* COMPOSIÇÃO INDIVIDUAL DE CUSTOS */
+
+.entrada-tabela-itens
+.entrada-linha-detalhes
+> td {
+    padding: 22px;
+    background: var(--cor-superficie-secundaria);
+    border-top: 1px solid var(--cor-borda);
+    border-bottom: 1px solid var(--cor-borda);
+}
+
+.entrada-linha-detalhes strong {
+    display: block;
+    font-size: 15px;
+    margin-bottom: 8px;
+    color: var(--cor-texto);
+}
+
+.entrada-linha-detalhes .pedido-ajuda {
+    margin-bottom: 14px;
+    white-space: normal;
+}
+
+.entrada-linha-detalhes .entrada-grade {
+    margin: 12px 0 0;
+}
+
+/* DESCONTOS E DESPESAS GERAIS */
+
+.entrada-detalhes {
+    margin-top: 24px;
+    border: 1px solid var(--cor-borda);
+    border-radius: 10px;
+    background: var(--cor-superficie-secundaria);
+    padding: 16px 18px;
+}
+
+.entrada-detalhes summary {
+    color: var(--cor-texto);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.entrada-detalhes summary:hover {
+    color: var(--cor-primaria);
+}
+
+.entrada-detalhes[open] summary {
+    margin-bottom: 14px;
+}
+
+.entrada-detalhes .entrada-grade {
+    margin-bottom: 0;
+}
+
+/* OBSERVAÇÕES E RESUMO FINANCEIRO */
+
+.entrada-final {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1.1fr)
+        minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+    margin: 24px 0;
+}
+
+.entrada-final textarea {
+    width: 100%;
+    min-height: 130px;
+    padding: 12px;
+    border: 1px solid var(--cor-borda);
+    border-radius: 8px;
+    background: var(--cor-campo);
+    color: var(--cor-texto);
+    font-family: inherit;
+    font-size: 14px;
+    box-sizing: border-box;
+    resize: vertical;
+}
+
+.entrada-final textarea:focus {
+    outline: none;
+    border-color: var(--cor-primaria);
+}
+
+/* RESUMO DOS VALORES */
+
+.entrada-resumo {
+    background: var(--cor-superficie-secundaria);
+    border: 1px solid var(--cor-borda);
+    border-radius: 10px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
+
+.entrada-resumo > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    font-size: 13px;
+}
+
+.entrada-resumo > div span {
+    color: var(--cor-texto-secundario);
+}
+
+.entrada-resumo > div strong {
+    color: var(--cor-texto);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* TOTAIS EM DESTAQUE */
+
+.entrada-resumo > .entrada-total {
+    border-top: 1px solid var(--cor-borda);
+    padding-top: 14px;
+    margin-top: 4px;
+}
+
+.entrada-resumo > .entrada-total span {
+    color: var(--cor-texto);
+    font-weight: 600;
+}
+
+.entrada-resumo > .entrada-total strong {
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--cor-primaria);
+}
+
+/* CONFERÊNCIA DO DOCUMENTO */
+
+#entradaConferencia {
+    margin: 12px 0 20px;
+    font-size: 13px;
+    color: var(--cor-texto-secundario);
+    font-weight: 500;
+}
+
+#entradaConferencia:empty {
+    display: none;
+}
+
+/* CONSULTA DA ENTRADA CONFIRMADA */
+
+#entradaDetalheDados {
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--cor-borda);
+}
+
+#entradaDetalheDados strong {
+    color: var(--cor-texto);
+    font-size: 14px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+}
+
+#entradaDetalheTotais {
+    margin-top: 24px;
+    margin-left: auto;
+    max-width: 520px;
+}
+
+#entradaDetalheTotais > div:nth-last-child(-n+2) {
+    border-top: 1px solid var(--cor-borda);
+    padding-top: 12px;
+}
+
+#entradaDetalheTotais > div:last-child strong {
+    color: var(--cor-primaria);
+    font-size: 20px;
+}
+
+/* NOVAS SITUAÇÕES DOS PEDIDOS */
+
+.pagina-compras .pedido-status.parcial {
+    background: var(--cor-aviso-fundo);
+    color: var(--cor-aviso-texto);
+}
+
+.pagina-compras .pedido-status.recebido {
+    background: var(--cor-sucesso-fundo);
+    color: var(--cor-sucesso-texto);
+}
+
+/* ACESSIBILIDADE */
+
+#entradaEditor button:focus-visible,
+#entradaDetalhe button:focus-visible,
+#entradasLista button:focus-visible,
+.entrada-detalhes summary:focus-visible {
+    outline: 2px solid var(--cor-primaria);
+    outline-offset: 3px;
+}
+
+#entradaEditor button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 1200px) {
+
+    .entrada-grade {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 850px) {
+
+    .entrada-final {
+        grid-template-columns: 1fr;
+    }
+
+    .entrada-resumo {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    #entradaDetalheTotais {
+        max-width: 100%;
+    }
+
+}
+
+@media (max-width: 560px) {
+
+    .entrada-grade {
+        grid-template-columns: 1fr;
+    }
+
+    .pagina-compras .pagamento-grade {
+        grid-template-columns: 1fr !important;
+    }
+
+    .entrada-final {
+        gap: 16px;
+    }
+
+    .entrada-resumo {
+        padding: 15px;
+    }
+
+    .entrada-resumo > div {
+        font-size: 12px;
+    }
+
+    .entrada-resumo > .entrada-total strong {
+        font-size: 18px;
+    }
+
+    #entradaEditor .cabecalho-listagem,
+    #entradaDetalhe .cabecalho-listagem {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #confirmarEntrada {
+        width: 100%;
+    }
+
+}
